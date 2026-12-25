@@ -606,6 +606,16 @@
       </nav>
     </div>
 
+    <!-- Visible Multi-Country Currency Switcher (hidden on ?clean=1 prospect links) -->
+    <div id="currencyBar" style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-10px;">
+      <span style="font-size:12px;color:var(--muted);font-weight:550;">Market:</span>
+      <button class="btn-ghost curr-quick" data-curr="$" data-city="Austin" data-phone="(512) 555-0192" data-email="hello@sparkleshine.example" type="button">USD ($)</button>
+      <button class="btn-ghost curr-quick" data-curr="AED " data-city="Dubai" data-phone="+971 50 555 0192" data-email="hello@sparkleshine.ae" type="button">AED (UAE)</button>
+      <button class="btn-ghost curr-quick" data-curr="£" data-city="Manchester" data-phone="0161 555 0192" data-email="hello@sparkleshine.co.uk" type="button">GBP (£)</button>
+      <button class="btn-ghost curr-quick" data-curr="C$" data-city="Toronto" data-phone="(416) 555-0192" data-email="hello@sparkleshine.ca" type="button">CAD (C$)</button>
+      <button class="btn-ghost curr-quick" data-curr="A$" data-city="Brisbane" data-phone="(07) 5550 0192" data-email="hello@sparkleshine.com.au" type="button">AUD (A$)</button>
+    </div>
+
     <!-- TAB 1: Quote Calculator -->
     <main id="tab-calculator" class="tab-panel grid-main">
       <div class="card stack">
@@ -785,31 +795,42 @@
     const params = new URLSearchParams(window.location.search);
     const STORAGE_KEY = 'iq_gemini_demo_v2';
 
-    const rawCurr = params.get('currency') || 'AED ';
-    const normCurr = rawCurr.trim().toUpperCase() === 'AED' ? 'AED ' : rawCurr;
-    const defaultCity = params.get('city') || (normCurr.trim() === 'AED' ? 'Dubai' : 'Austin');
+    const rawCurr = params.get('currency') || '$';
+    const currTrim = rawCurr.trim().toUpperCase();
+    const normCurr = currTrim === 'AED' ? 'AED ' : (currTrim === 'GBP' ? '£' : (currTrim === 'CAD' ? 'C$' : (currTrim === 'AUD' ? 'A$' : (currTrim === 'USD' ? '$' : rawCurr))));
+    const cityDefaults = { 'AED': 'Dubai', '£': 'Manchester', 'C$': 'Toronto', 'A$': 'Brisbane', '$': 'Austin' };
+    const phoneDefaults = { 'AED': '+971 50 555 0192', '£': '0161 555 0192', 'C$': '(416) 555-0192', 'A$': '(07) 5550 0192', '$': '(512) 555-0192' };
+    const emailDefaults = { 'AED': 'hello@sparkleshine.ae', '£': 'hello@sparkleshine.co.uk', 'C$': 'hello@sparkleshine.ca', 'A$': 'hello@sparkleshine.com.au', '$': 'hello@sparkleshine.example' };
+    const currKey = normCurr.trim();
 
     let brand = {
-      company: params.get('company') || (normCurr.trim() === 'AED' ? 'Sparkle & Shine Demo' : 'Sparkle & Shine Cleaning'),
-      city: defaultCity,
+      company: params.get('company') || 'Sparkle & Shine Demo',
+      city: params.get('city') || cityDefaults[currKey] || 'Austin',
       currency: normCurr,
-      phone: params.get('phone') || (normCurr.trim() === 'AED' ? '+971 50 555 0192' : '(512) 555-0192'),
-      email: params.get('email') || (normCurr.trim() === 'AED' ? 'hello@company.ae' : 'hello@sparkleshine.example'),
+      phone: params.get('phone') || phoneDefaults[currKey] || '(512) 555-0192',
+      email: params.get('email') || emailDefaults[currKey] || 'hello@sparkleshine.example',
     };
 
     if (params.get('clean') === '1') {
       document.getElementById('openCustomizerBtn').classList.add('hidden');
+      const cb = document.getElementById('currencyBar');
+      if (cb) cb.classList.add('hidden');
     }
 
     let selectedService = { key: 'standard', label: 'Standard Clean', mult: 1 };
 
-    function isAED() {
-      return brand.currency.trim().toUpperCase() === 'AED';
+    function getCurrKey() {
+      const k = brand.currency.trim().toUpperCase();
+      if (k === 'AED') return 'AED';
+      if (k === '£' || k === 'GBP') return 'GBP';
+      if (k === 'C$' || k === 'CAD') return 'CAD';
+      if (k === 'A$' || k === 'AUD') return 'AUD';
+      return 'USD';
     }
 
     function getPricingModel() {
-      if (isAED()) {
-        return {
+      const models = {
+        AED: {
           base: 140, perBed: 65, perBath: 50, roundStep: 10,
           addons: [
             { name: 'Inside Oven & Hood', price: 120 },
@@ -819,35 +840,110 @@
           ],
           areaPlaceholder: 'Dubai Marina, JVC, Downtown...',
           sampleZip: 'Dubai Marina',
-        };
-      }
-      return {
-        base: 75, perBed: 32, perBath: 28, roundStep: 5,
-        addons: [
-          { name: 'Inside Oven', price: 35 },
-          { name: 'Inside Fridge', price: 30 },
-          { name: 'Interior Windows', price: 40 },
-          { name: 'Laundry Wash & Fold', price: 25 },
-        ],
-        areaPlaceholder: 'ZIP / Postcode',
-        sampleZip: brand.city === 'Manchester' ? 'M1 4BT' : '78701',
+        },
+        GBP: {
+          base: 58, perBed: 26, perBath: 22, roundStep: 5,
+          addons: [
+            { name: 'Inside Oven', price: 35 },
+            { name: 'Inside Fridge', price: 25 },
+            { name: 'Interior Windows', price: 30 },
+            { name: 'Ironing & Laundry', price: 20 },
+          ],
+          areaPlaceholder: 'Postcode (e.g. M1 4BT)',
+          sampleZip: 'M1 4BT',
+        },
+        CAD: {
+          base: 100, perBed: 44, perBath: 38, roundStep: 5,
+          addons: [
+            { name: 'Inside Oven', price: 45 },
+            { name: 'Inside Fridge', price: 40 },
+            { name: 'Interior Windows', price: 55 },
+            { name: 'Laundry Wash & Fold', price: 35 },
+          ],
+          areaPlaceholder: 'Postal code (e.g. M5V 2T6)',
+          sampleZip: 'M5V 2T6',
+        },
+        AUD: {
+          base: 110, perBed: 48, perBath: 42, roundStep: 5,
+          addons: [
+            { name: 'Inside Oven', price: 55 },
+            { name: 'Inside Fridge', price: 45 },
+            { name: 'Interior Windows', price: 60 },
+            { name: 'Laundry Wash & Fold', price: 40 },
+          ],
+          areaPlaceholder: 'Suburb / Postcode (e.g. 4000)',
+          sampleZip: '4000',
+        },
+        USD: {
+          base: 75, perBed: 32, perBath: 28, roundStep: 5,
+          addons: [
+            { name: 'Inside Oven', price: 35 },
+            { name: 'Inside Fridge', price: 30 },
+            { name: 'Interior Windows', price: 40 },
+            { name: 'Laundry Wash & Fold', price: 25 },
+          ],
+          areaPlaceholder: 'ZIP Code (e.g. 78701)',
+          sampleZip: '78701',
+        },
       };
+      return models[getCurrKey()];
     }
 
     function defaultSamples() {
-      if (isAED()) {
+      const k = getCurrKey();
+      if (k === 'AED') {
         return [
           { name: 'Ayesha Rahman (Sample)', email: 'ayesha.r@example.ae', zip: 'Dubai Marina', job: 'Deep Clean · 3B/3B · One-time', date: '2026-12-28', low: 760, high: 890, replyTime: '2 sec', status: 'Booked' },
           { name: 'Omar Al Mansoori (Sample)', email: 'omar.m@example.ae', zip: 'Downtown Dubai', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 310, high: 370, replyTime: '2 sec', status: 'Price Sent' },
         ];
       }
+      if (k === 'GBP') {
+        return [
+          { name: 'Chloe Evans (Sample)', email: 'chloe.e@example.co.uk', zip: 'M20 2RN', job: 'End of Tenancy · 3B/2B · One-time', date: '2026-12-28', low: 215, high: 255, replyTime: '2 sec', status: 'Booked' },
+          { name: 'Oliver Grant (Sample)', email: 'oliver.g@example.co.uk', zip: 'M1 4BT', job: 'Domestic Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 130, high: 155, replyTime: '2 sec', status: 'Price Sent' },
+        ];
+      }
+      if (k === 'CAD') {
+        return [
+          { name: 'Maya Patel (Sample)', email: 'maya.p@example.ca', zip: 'M5V 2T6', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 345, high: 410, replyTime: '2 sec', status: 'Booked' },
+          { name: 'Liam Thompson (Sample)', email: 'liam.t@example.ca', zip: 'M4W 1A8', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 225, high: 265, replyTime: '2 sec', status: 'Price Sent' },
+        ];
+      }
+      if (k === 'AUD') {
+        return [
+          { name: 'Sophie Wilson (Sample)', email: 'sophie.w@example.com.au', zip: '4000', job: 'Bond / Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 380, high: 445, replyTime: '2 sec', status: 'Booked' },
+          { name: 'Noah Campbell (Sample)', email: 'noah.c@example.com.au', zip: '4006', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 245, high: 290, replyTime: '2 sec', status: 'Price Sent' },
+        ];
+      }
       return [
-        { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: brand.city === 'Manchester' ? 'M20 2RN' : '78704', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 255, high: 295, replyTime: '2 sec', status: 'Booked' },
-        { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: brand.city === 'Manchester' ? 'M1 4BT' : '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 145, high: 175, replyTime: '2 sec', status: 'Price Sent' },
+        { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: '78704', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 255, high: 295, replyTime: '2 sec', status: 'Booked' },
+        { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 165, high: 195, replyTime: '2 sec', status: 'Price Sent' },
       ];
     }
 
-    function storageKey() { return `${STORAGE_KEY}_${brand.currency.trim()}`; }
+    function syncCurrencyButtons() {
+      const k = brand.currency.trim();
+      document.querySelectorAll('.curr-quick').forEach(btn => {
+        const active = btn.dataset.curr.trim() === k;
+        btn.style.background = active ? 'var(--surface)' : '';
+        btn.style.borderColor = active ? 'var(--accent-indigo)' : 'var(--border)';
+        btn.style.color = active ? 'var(--accent-indigo)' : 'var(--text-secondary)';
+        btn.style.boxShadow = active ? '0 0 0 1px rgba(79,70,229,0.25)' : '';
+        btn.style.fontWeight = active ? '650' : '550';
+      });
+    }
+
+    document.querySelectorAll('.curr-quick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        brand.currency = btn.dataset.curr;
+        if (!params.get('city')) brand.city = btn.dataset.city;
+        if (!params.get('phone')) brand.phone = btn.dataset.phone;
+        if (!params.get('email')) brand.email = btn.dataset.email;
+        renderBrand();
+      });
+    });
+
+    function storageKey() { return `${STORAGE_KEY}_${getCurrKey()}`; }
     function loadLeads() {
       try {
         const raw = localStorage.getItem(storageKey());
@@ -911,6 +1007,7 @@
       document.getElementById('custCurrency').value = brand.currency;
       document.getElementById('custPhone').value = brand.phone;
       document.getElementById('custEmail').value = brand.email;
+      syncCurrencyButtons();
       leads = loadLeads();
       renderAddons();
       renderQuote();
