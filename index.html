@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instant Cleaning Quote Demo</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d625c;
+      --primary-text: #ffffff;
+      --accent: #f0fdfa;
+      --success: #059669;
+      --link: #0284c7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 14px 40px;
+    }
+    .container { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600;
+      background: var(--accent); color: var(--primary);
+      border: 1px solid #99f6e4;
+      border-radius: 999px; padding: 3px 10px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; }
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; }
+    h2 { font-size: 18px; font-weight: 700; }
+    h3 { font-size: 14px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 13px; font-weight: 600; padding: 9px 15px; border-radius: 10px;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .grid-main { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 780px) {
+      .grid-main, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .grid-4.services { grid-template-columns: 1fr 1fr; }
+      .grid-4.kpis { grid-template-columns: 1fr 1fr; }
+    }
+    .hidden { display: none !important; }
+    .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; display: block; }
+    .service-opt {
+      text-align: left; padding: 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; cursor: pointer;
+      font-size: 13px; font-weight: 700; color: var(--text); transition: 0.15s;
+    }
+    .service-opt span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .service-opt.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .service-opt.active span { color: rgba(255,255,255,0.82); }
+    label.field span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="date"], select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+    .addon-row {
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-size: 13px; cursor: pointer; background: #fff;
+    }
+    .addon-row span.left { display: flex; align-items: center; gap: 8px; }
+    .btn-primary {
+      width: 100%; border: none; background: var(--primary); color: #fff;
+      font-size: 14px; font-weight: 700; padding: 13px 16px; border-radius: 10px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .price-big { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 8px 0 4px; color: var(--primary); }
+    .summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .summary-row:last-child { border-bottom: none; }
+    .email-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px; white-space: pre-line; font-size: 13px; line-height: 1.55;
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
+    .status-green { color: var(--success); font-weight: 700; }
+    .stack-sm { display: grid; gap: 14px; }
+    .divider { border-top: 1px solid var(--border); padding-top: 16px; }
+    .bullets { list-style: none; display: grid; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .bullets strong { color: var(--text); }
+    .bullets li::before { content: "✓ "; color: var(--success); font-weight: 800; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card header">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span class="badge"><span class="dot"></span>Live Instant Quote Demo</span>
+          <span id="headerCity" class="muted small">Serving Austin</span>
+        </div>
+        <h1 id="headerCompany">Sparkle &amp; Shine Cleaning Co.</h1>
+        <p class="muted">60-Second Instant Quote &amp; Automated Lead Recovery System</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="openCustomizerBtn" class="btn-secondary" type="button">Customize Link</button>
+      </div>
+    </header>
+
+    <section id="customizerPanel" class="card hidden stack-sm">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h3>Customize This Demo for Any Cleaning Prospect</h3>
+          <p class="muted small">Generates a branded link with zero code edits.</p>
+        </div>
+        <button id="closeCustomizerBtn" class="btn-secondary" type="button">Close</button>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Company Name</span><input id="custCompany" type="text" /></label>
+        <label class="field"><span>City</span><input id="custCity" type="text" /></label>
+        <label class="field"><span>Currency</span>
+          <select id="custCurrency">
+            <option value="$">$ (USD)</option>
+            <option value="£">£ (GBP)</option>
+            <option value="C$">C$ (CAD)</option>
+            <option value="A$">A$ (AUD)</option>
+          </select>
+        </label>
+        <label class="field"><span>Phone</span><input id="custPhone" type="text" /></label>
+        <label class="field"><span>Owner Email</span><input id="custEmail" type="email" /></label>
+        <div style="display:flex;align-items:end;gap:8px;">
+          <button id="applyBrandBtn" class="btn-primary" style="padding:10px;" type="button">Apply</button>
+          <button id="copyUrlBtn" class="btn-secondary" style="padding:10px;white-space:nowrap;" type="button">Copy Link</button>
+        </div>
+      </div>
+      <p id="copyMsg" class="small status-green hidden">Custom prospect link copied!</p>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="calculator" type="button">1. Customer Quote Form</button>
+      <button class="tab-btn" data-tab="reply" type="button">2. Instant Auto-Reply (&lt;60s)</button>
+      <button class="tab-btn" data-tab="dashboard" type="button">3. Owner Lead Dashboard (<span id="leadCountBadge">2</span>)</button>
+    </nav>
+
+    <main id="tab-calculator" class="tab-panel grid-main">
+      <div class="card stack-sm">
+        <div>
+          <h2>Get an Instant Cleaning Estimate</h2>
+          <p class="muted">See your ballpark price in 15 seconds — no waiting on hold or chasing callbacks.</p>
+        </div>
+
+        <div>
+          <span class="section-label">Cleaning Type</span>
+          <div class="grid-4 services">
+            <button type="button" data-service="standard" data-mult="1" class="service-opt active">Standard<span>Routine clean</span></button>
+            <button type="button" data-service="deep" data-mult="1.45" class="service-opt">Deep Clean<span>+45% detail</span></button>
+            <button type="button" data-service="moveout" data-mult="1.75" class="service-opt">Move-Out<span>Empty home</span></button>
+            <button type="button" data-service="office" data-mult="1.35" class="service-opt">Office / Airbnb<span>Turnover</span></button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <label class="field"><span>Bedrooms / Rooms</span>
+            <select id="beds">
+              <option value="1">1 Bedroom</option>
+              <option value="2" selected>2 Bedrooms</option>
+              <option value="3">3 Bedrooms</option>
+              <option value="4">4 Bedrooms</option>
+              <option value="5">5+ Bedrooms</option>
+            </select>
+          </label>
+          <label class="field"><span>Bathrooms</span>
+            <select id="baths">
+              <option value="1">1 Bathroom</option>
+              <option value="2" selected>2 Bathrooms</option>
+              <option value="3">3 Bathrooms</option>
+              <option value="4">4+ Bathrooms</option>
+            </select>
+          </label>
+          <label class="field"><span>Frequency</span>
+            <select id="frequency">
+              <option value="1" data-label="One-time">One-time</option>
+              <option value="0.95" data-label="Monthly (-5%)">Monthly (save 5%)</option>
+              <option value="0.85" data-label="Bi-weekly (-15%)" selected>Bi-weekly (save 15%)</option>
+              <option value="0.80" data-label="Weekly (-20%)">Weekly (save 20%)</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <span class="section-label">Optional Add-Ons</span>
+          <div class="grid-2">
+            <label class="addon-row"><span class="left"><input type="checkbox" value="35" data-name="Inside Oven" class="addon" />Inside Oven</span><span class="muted addon-price" data-base="35">+$35</span></label>
+            <label class="addon-row"><span class="left"><input type="checkbox" value="30" data-name="Inside Fridge" class="addon" />Inside Fridge</span><span class="muted addon-price" data-base="30">+$30</span></label>
+            <label class="addon-row"><span class="left"><input type="checkbox" value="40" data-name="Interior Windows" class="addon" />Interior Windows</span><span class="muted addon-price" data-base="40">+$40</span></label>
+            <label class="addon-row"><span class="left"><input type="checkbox" value="25" data-name="Laundry Fold" class="addon" />Laundry Wash &amp; Fold</span><span class="muted addon-price" data-base="25">+$25</span></label>
+          </div>
+        </div>
+
+        <form id="quoteForm" class="divider stack-sm">
+          <span class="section-label" style="margin-bottom:0;">Where should we send your instant quote?</span>
+          <div class="grid-2">
+            <input id="custNameInput" required type="text" placeholder="Your first name" />
+            <input id="custEmailInput" required type="email" placeholder="Email address" />
+            <input id="custZipInput" required type="text" placeholder="ZIP / Postcode" />
+            <input id="custDateInput" required type="date" />
+          </div>
+          <button class="btn-primary" type="submit">Lock In Estimate &amp; Preview Instant Reply →</button>
+          <p class="muted small" style="text-align:center;">Demo preview: no real email is sent — submits directly to Tab 2 &amp; Tab 3.</p>
+        </form>
+      </div>
+
+      <aside class="stack-sm">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="section-label" style="margin:0;">Instant Estimate</span>
+            <span id="estFrequencyBadge" class="badge">Bi-weekly (-15%)</span>
+          </div>
+          <div id="priceRange" class="price-big">$155 – $185</div>
+          <p class="muted small">Estimated range for homes in <span id="summaryCity">Austin</span>. Final total confirmed before cleaning.</p>
+          <div style="margin-top:14px;">
+            <div class="summary-row"><span class="muted">Service</span><strong id="sumService">Standard Clean</strong></div>
+            <div class="summary-row"><span class="muted">Size</span><strong id="sumSize">2 Bed / 2 Bath</strong></div>
+            <div class="summary-row"><span class="muted">Add-ons</span><strong id="sumAddons">None</strong></div>
+            <div class="summary-row"><span class="muted">Est. Crew Time</span><strong id="sumHours">~2.5 – 3.3 hrs</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Why Owners Upgrade To This</h3>
+          <ul class="bullets">
+            <li>Customers see pricing in <strong>15 seconds</strong> instead of leaving.</li>
+            <li>Instant email fires in <strong>under 60 seconds</strong> — day or night.</li>
+            <li>Every quote lands straight inside your <strong>Google Sheet CRM</strong>.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <section id="tab-reply" class="tab-panel hidden grid-2">
+      <div class="card stack-sm">
+        <div>
+          <span class="small status-green">● Customer Email — Sent in 2 seconds</span>
+          <h3 id="replySubject" style="margin-top:4px;">Your instant cleaning estimate</h3>
+        </div>
+        <div class="muted small">
+          <div><strong>From:</strong> <span id="replyFrom"></span></div>
+          <div><strong>To:</strong> <span id="replyTo">customer@example.com</span></div>
+        </div>
+        <div id="replyBody" class="email-box"></div>
+      </div>
+
+      <div class="card stack-sm">
+        <div>
+          <span class="small" style="color:var(--link);font-weight:700;">● Instant Owner Alert — Sent simultaneously</span>
+          <h3 id="alertSubject" style="margin-top:4px;">NEW LEAD</h3>
+        </div>
+        <div class="email-box" style="white-space:normal;">
+          <strong>A homeowner just used your instant quote calculator:</strong>
+          <div style="margin-top:10px;">
+            <div class="summary-row"><span class="muted">Name</span><strong id="alertName">Demo Customer</strong></div>
+            <div class="summary-row"><span class="muted">Email</span><strong id="alertEmail">customer@example.com</strong></div>
+            <div class="summary-row"><span class="muted">ZIP / Postcode</span><strong id="alertZip">78701</strong></div>
+            <div class="summary-row"><span class="muted">Job</span><strong id="alertJob">Standard Clean</strong></div>
+            <div class="summary-row"><span class="muted">Estimate Sent</span><strong id="alertPrice">$155 – $185</strong></div>
+            <div class="summary-row"><span class="muted">Reply Time</span><strong class="status-green">2 sec</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-dashboard" class="tab-panel hidden stack-sm">
+      <div class="grid-4 kpis">
+        <div class="card"><div class="muted small">Total Leads</div><div id="kpiTotal" class="kpi-val">2</div></div>
+        <div class="card"><div class="muted small">Pipeline Value</div><div id="kpiValue" class="kpi-val">$435</div></div>
+        <div class="card"><div class="muted small">Avg Reply Speed</div><div class="kpi-val status-green">2 sec</div></div>
+        <div class="card"><div class="muted small">Booked Jobs</div><div id="kpiBooked" class="kpi-val">1</div></div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:16px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3>Owner Lead Tracker (Google Sheet Mirror)</h3>
+            <p class="muted small">Test quotes submitted in Tab 1 appear at the top immediately.</p>
+          </div>
+          <button id="resetBtn" class="btn-secondary" type="button">Reset Demo</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Lead</th><th>Job Details</th><th>ZIP</th><th>Date</th><th>Estimate</th><th>Replied</th><th>Status</th></tr>
+            </thead>
+            <tbody id="leadsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>60-Second Instant Quote &amp; Lead Recovery Demo — Deployable free on GitHub Pages, Netlify, or Cloudflare Pages.</footer>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const STORAGE_KEY = 'instant_quote_live_demo_v1';
+
+    let brand = {
+      company: params.get('company') || 'Sparkle & Shine Cleaning Co.',
+      city: params.get('city') || 'Austin',
+      currency: params.get('currency') || '$',
+      phone: params.get('phone') || '(512) 555-0192',
+      email: params.get('email') || 'hello@sparkleshine.example',
+    };
+
+    if (params.get('clean') === '1') {
+      document.getElementById('openCustomizerBtn').classList.add('hidden');
+    }
+
+    let selectedService = { key: 'standard', label: 'Standard Clean', mult: 1 };
+
+    const sampleLeads = [
+      { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: '78704', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 255, high: 295, replyTime: '2 sec', status: 'Booked' },
+      { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 145, high: 175, replyTime: '2 sec', status: 'Price Sent' },
+    ];
+
+    function loadLeads() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length ? parsed : [...sampleLeads];
+      } catch {
+        return [...sampleLeads];
+      }
+    }
+    function saveLeads(list) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {} }
+
+    let leads = loadLeads();
+
+    const dateInput = document.getElementById('custDateInput');
+    const soon = new Date(); soon.setDate(soon.getDate() + 3);
+    dateInput.value = soon.toISOString().split('T')[0];
+
+    const fmt = (n) => `${brand.currency}${Math.round(n)}`;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function computeQuote() {
+      const beds = Number(document.getElementById('beds').value);
+      const baths = Number(document.getElementById('baths').value);
+      const freqSelect = document.getElementById('frequency');
+      const freqMult = Number(freqSelect.value);
+      const freqLabel = freqSelect.options[freqSelect.selectedIndex].dataset.label;
+      const base = 75 + beds * 32 + baths * 28;
+      const addonsChecked = Array.from(document.querySelectorAll('.addon:checked'));
+      const addonTotal = addonsChecked.reduce((s, el) => s + Number(el.value), 0);
+      const addonNames = addonsChecked.map(el => el.dataset.name);
+      const core = base * selectedService.mult * freqMult + addonTotal;
+      const low = Math.round(core / 5) * 5;
+      const high = Math.round((core * 1.18) / 5) * 5;
+      const hrsLow = Math.max(1.5, (1.2 + beds * 0.45 + baths * 0.4) * selectedService.mult).toFixed(1);
+      const hrsHigh = (Number(hrsLow) + 0.8).toFixed(1);
+      return { beds, baths, freqLabel, addonNames, low, high, hrsLow, hrsHigh };
+    }
+
+    function renderBrand() {
+      document.title = `${brand.company} — Instant Quote`;
+      document.getElementById('headerCompany').textContent = brand.company;
+      document.getElementById('headerCity').textContent = `Serving ${brand.city}`;
+      document.getElementById('summaryCity').textContent = brand.city;
+      document.getElementById('replyFrom').textContent = brand.email;
+      document.getElementById('custCompany').value = brand.company;
+      document.getElementById('custCity').value = brand.city;
+      document.getElementById('custCurrency').value = brand.currency;
+      document.getElementById('custPhone').value = brand.phone;
+      document.getElementById('custEmail').value = brand.email;
+      document.querySelectorAll('.addon-price').forEach(el => {
+        el.textContent = `+${brand.currency}${el.dataset.base}`;
+      });
+      renderQuote(); renderReply(); renderDashboard();
+    }
+
+    function renderQuote() {
+      const q = computeQuote();
+      document.getElementById('priceRange').textContent = `${fmt(q.low)} – ${fmt(q.high)}`;
+      document.getElementById('estFrequencyBadge').textContent = q.freqLabel;
+      document.getElementById('sumService').textContent = selectedService.label;
+      document.getElementById('sumSize').textContent = `${q.beds} Bed / ${q.baths} Bath`;
+      document.getElementById('sumAddons').textContent = q.addonNames.length ? q.addonNames.join(', ') : 'None';
+      document.getElementById('sumHours').textContent = `~${q.hrsLow} – ${q.hrsHigh} hrs`;
+    }
+
+    function renderReply(sub) {
+      const q = computeQuote();
+      const name = sub ? sub.name : 'there';
+      const email = sub ? sub.email : 'customer@example.com';
+      const zip = sub ? sub.zip : '78701';
+      const date = sub ? sub.date : dateInput.value;
+      const low = sub ? sub.low : q.low;
+      const high = sub ? sub.high : q.high;
+      const job = sub ? sub.job : `${selectedService.label} (${q.beds} Bed / ${q.baths} Bath, ${q.freqLabel})`;
+      const addons = sub ? sub.addonsText : (q.addonNames.length ? q.addonNames.join(', ') : 'None');
+
+      document.getElementById('replySubject').textContent = `Your instant cleaning estimate from ${brand.company}`;
+      document.getElementById('replyTo').textContent = email;
+      document.getElementById('replyBody').textContent =
+`Hi ${name},
+
+Thanks for requesting a quote with ${brand.company}!
+
+Here is your instant estimate:
+• Service: ${job}
+• Add-ons: ${addons}
+• Estimated Price: ${fmt(low)} – ${fmt(high)}
+• Preferred Date: ${date}
+
+Reply "YES" to reserve your spot — or let us know if you have pets, stairs, or special areas so we can lock in your exact total.
+
+Talk soon,
+${brand.company}
+${brand.phone}`;
+
+      document.getElementById('alertSubject').textContent = `NEW LEAD: ${fmt(low)} – ${fmt(high)} quote requested`;
+      document.getElementById('alertName').textContent = sub ? sub.name : 'Demo Customer';
+      document.getElementById('alertEmail').textContent = email;
+      document.getElementById('alertZip').textContent = zip;
+      document.getElementById('alertJob').textContent = job;
+      document.getElementById('alertPrice').textContent = `${fmt(low)} – ${fmt(high)}`;
+    }
+
+    function renderDashboard() {
+      const tbody = document.getElementById('leadsTableBody');
+      tbody.innerHTML = '';
+      let pipeline = 0, booked = 0;
+      leads.forEach((lead, idx) => {
+        pipeline += (Number(lead.low) + Number(lead.high)) / 2;
+        if (lead.status === 'Booked' || lead.status === 'Won') booked++;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(lead.name)}</strong><div class="muted small">${escapeHtml(lead.email)}</div></td>
+          <td>${escapeHtml(lead.job)}</td>
+          <td>${escapeHtml(lead.zip)}</td>
+          <td>${escapeHtml(lead.date)}</td>
+          <td><strong>${fmt(lead.low)} – ${fmt(lead.high)}</strong></td>
+          <td class="status-green">${escapeHtml(lead.replyTime)}</td>
+          <td>
+            <select data-idx="${idx}" class="status-select" style="width:auto;padding:5px 8px;font-size:12px;">
+              ${['New', 'Price Sent', 'Booked', 'Won', 'Lost'].map(s => `<option value="${s}" ${lead.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('leadCountBadge').textContent = leads.length;
+      document.getElementById('kpiTotal').textContent = leads.length;
+      document.getElementById('kpiValue').textContent = fmt(pipeline);
+      document.getElementById('kpiBooked').textContent = booked;
+      document.querySelectorAll('.status-select').forEach(sel => {
+        sel.addEventListener('change', e => {
+          leads[Number(e.target.dataset.idx)].status = e.target.value;
+          saveLeads(leads);
+          renderDashboard();
+        });
+      });
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${name}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('.service-opt').forEach(b => {
+      b.addEventListener('click', () => {
+        const labels = { standard: 'Standard Clean', deep: 'Deep Clean', moveout: 'Move-Out Clean', office: 'Office / Airbnb' };
+        selectedService = { key: b.dataset.service, label: labels[b.dataset.service], mult: Number(b.dataset.mult) };
+        document.querySelectorAll('.service-opt').forEach(x => x.classList.toggle('active', x === b));
+        renderQuote(); renderReply();
+      });
+    });
+    ['beds', 'baths', 'frequency'].forEach(id => document.getElementById(id).addEventListener('change', () => { renderQuote(); renderReply(); }));
+    document.querySelectorAll('.addon').forEach(cb => cb.addEventListener('change', () => { renderQuote(); renderReply(); }));
+
+    document.getElementById('quoteForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = computeQuote();
+      const sub = {
+        name: document.getElementById('custNameInput').value.trim(),
+        email: document.getElementById('custEmailInput').value.trim(),
+        zip: document.getElementById('custZipInput').value.trim(),
+        date: document.getElementById('custDateInput').value,
+        job: `${selectedService.label} · ${q.beds}B/${q.baths}B · ${q.freqLabel}`,
+        addonsText: q.addonNames.length ? q.addonNames.join(', ') : 'None',
+        low: q.low, high: q.high, replyTime: '2 sec', status: 'New',
+      };
+      leads.unshift(sub);
+      saveLeads(leads);
+      renderReply(sub);
+      renderDashboard();
+      switchTab('reply');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      leads = [...sampleLeads]; saveLeads(leads); renderDashboard();
+    });
+
+    const panel = document.getElementById('customizerPanel');
+    document.getElementById('openCustomizerBtn').addEventListener('click', () => panel.classList.toggle('hidden'));
+    document.getElementById('closeCustomizerBtn').addEventListener('click', () => panel.classList.add('hidden'));
+    document.getElementById('applyBrandBtn').addEventListener('click', () => {
+      brand = {
+        company: document.getElementById('custCompany').value.trim() || brand.company,
+        city: document.getElementById('custCity').value.trim() || brand.city,
+        currency: document.getElementById('custCurrency').value,
+        phone: document.getElementById('custPhone').value.trim() || brand.phone,
+        email: document.getElementById('custEmail').value.trim() || brand.email,
+      };
+      renderBrand();
+    });
+    document.getElementById('copyUrlBtn').addEventListener('click', async () => {
+      const url = new URL(window.location.href);
+      url.search = new URLSearchParams({
+        company: document.getElementById('custCompany').value.trim(),
+        city: document.getElementById('custCity').value.trim(),
+        currency: document.getElementById('custCurrency').value,
+        phone: document.getElementById('custPhone').value.trim(),
+        email: document.getElementById('custEmail').value.trim(),
+        clean: '1',
+      }).toString();
+      try { await navigator.clipboard.writeText(url.toString()); } catch { prompt('Copy custom prospect URL:', url.toString()); }
+      const msg = document.getElementById('copyMsg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2000);
+    });
+
+    renderBrand();
+  </script>
+</body>
+</html>
