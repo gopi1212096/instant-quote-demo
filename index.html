@@ -864,6 +864,7 @@
     dateInput.value = soon.toISOString().split('T')[0];
 
     const fmt = (n) => `${brand.currency}${Math.round(n).toLocaleString('en-US')}`;
+    const fmtRange = (lo, hi) => `${brand.currency}${Math.round(lo).toLocaleString('en-US')} – ${Math.round(hi).toLocaleString('en-US')}`;
     const escapeHtml = (s) => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     function renderAddons() {
@@ -919,7 +920,7 @@
 
     function renderQuote() {
       const q = computeQuote();
-      document.getElementById('priceRange').textContent = `${fmt(q.low)} – ${fmt(q.high)}`;
+      document.getElementById('priceRange').textContent = `${fmtRange(q.low, q.high)}`;
       document.getElementById('estFrequencyBadge').textContent = q.freqLabel;
       document.getElementById('sumService').textContent = selectedService.label;
       document.getElementById('sumSize').textContent = `${q.beds} Bed / ${q.baths} Bath`;
@@ -947,7 +948,7 @@ Thank you for contacting ${brand.company}. Here is your instant estimate:
 
 • Service: ${job}
 • Add-ons: ${addons}
-• Estimated Price: ${fmt(low)} – ${fmt(high)}
+• Estimated Price: ${fmtRange(low, high)}
 • Area: ${zip}
 • Preferred Date: ${date}
 
@@ -960,7 +961,7 @@ ${brand.phone}`;
       document.getElementById('waBody').textContent =
 `Hi ${name}! Thanks for requesting a quote with ${brand.company} ✨
 
-Estimate: *${fmt(low)} – ${fmt(high)}*
+Estimate: *${fmtRange(low, high)}*
 Service: ${job}
 Area: ${zip} | Date: ${date}
 
@@ -970,7 +971,7 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
       document.getElementById('alertEmail').textContent = email;
       document.getElementById('alertZip').textContent = zip;
       document.getElementById('alertJob').textContent = job;
-      document.getElementById('alertPrice').textContent = `${fmt(low)} – ${fmt(high)}`;
+      document.getElementById('alertPrice').textContent = `${fmtRange(low, high)}`;
     }
 
     function renderDashboard() {
@@ -986,7 +987,7 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
           <td>${escapeHtml(lead.job)}</td>
           <td>${escapeHtml(lead.zip)}</td>
           <td style="font-variant-numeric:tabular-nums;">${escapeHtml(lead.date)}</td>
-          <td style="font-variant-numeric:tabular-nums;"><strong>${fmt(lead.low)} – ${fmt(lead.high)}</strong></td>
+          <td style="font-variant-numeric:tabular-nums;"><strong>${fmtRange(lead.low, lead.high)}</strong></td>
           <td style="color:var(--success);font-weight:600;">${escapeHtml(lead.replyTime)}</td>
           <td>
             <select data-idx="${idx}" class="status-select" style="width:auto;padding:6px 10px;font-size:12px;border-radius:8px;">
