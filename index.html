@@ -3,251 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Instant Quote — Live Preview</title>
+  <title>Instant Quote — Live Demo</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f5f5f7;
       --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --text: #111827;
-      --text-secondary: #475569;
-      --muted: #64748b;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --accent-blue: #2563eb;
-      --accent-indigo: #4f46e5;
-      --accent-teal: #0d9488;
-      --gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 52%, #0d9488 100%);
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --wa: #16a34a;
-      --wa-bg: #f0fdf4;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 30px -12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --surface-soft: #fafafa;
+      --ink: #1d1d1f;
+      --ink-secondary: #424245;
+      --muted: #6e6e73;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --hairline-strong: rgba(0, 0, 0, 0.14);
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --dark-bg: #0d0d0f;
+      --dark-ink: #f5f5f7;
+      --dark-muted: #a1a1a6;
+      --dark-line: rgba(255, 255, 255, 0.12);
+      --green: #30d158;
+      --green-ink: #15803d;
+      --green-bg: #ecfdf3;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; background: var(--bg); }
 
-    html, body {
-      min-height: 100%;
-      background:
-        radial-gradient(900px 420px at 12% -10%, rgba(37, 99, 235, 0.07), transparent 60%),
-        radial-gradient(760px 380px at 92% -12%, rgba(13, 148, 136, 0.06), transparent 58%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    body {
+      font-family: var(--font);
+      color: var(--ink);
       -webkit-font-smoothing: antialiased;
-      line-height: 1.5;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.47059;
+      letter-spacing: -0.011em;
     }
 
+    /* Ultra-thin frosted navbar matching gopi1212096.github.io */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(248, 250, 252, 0.82);
-      border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+      z-index: 40;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--hairline);
     }
-
     .topbar-inner {
-      max-width: 1060px;
+      max-width: 1040px;
+      height: 100%;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
-
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 9px;
       min-width: 0;
     }
-
-    .spark {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: var(--gradient);
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--ink);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px -4px rgba(79, 70, 229, 0.45);
     }
-
     .brand-title {
-      font-size: 16px;
-      font-weight: 650;
-      letter-spacing: -0.02em;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.018em;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--text);
     }
-
+    .brand-sep { color: var(--hairline-strong); font-size: 13px; }
     .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
     }
-
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+      background: var(--green);
       display: inline-block;
+      flex-shrink: 0;
     }
-
     .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-
-    .btn-ghost {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 12.5px;
-      font-weight: 550;
-      padding: 7px 13px;
+    .nav-link {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--ink); }
+    .btn-pill-sm {
+      border: 1px solid var(--hairline-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      font-family: inherit;
+      transition: all 0.16s ease;
     }
-    .btn-ghost:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-      background: #fff;
+    .btn-pill-sm:hover { border-color: rgba(0, 0, 0, 0.28); background: #fff; }
+
+    @media (max-width: 620px) {
+      .brand-sep, .brand-sub, .nav-link { display: none; }
     }
 
+    /* Main Container */
     .shell {
-      max-width: 1060px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 28px 20px 56px;
+      padding: 36px 20px 64px;
       display: grid;
       gap: 24px;
     }
 
+    .hidden { display: none !important; }
+    .stack { display: grid; gap: 22px; }
+    .stack-sm { display: grid; gap: 12px; }
+
     /* Hero */
     .hero {
       text-align: center;
-      max-width: 680px;
-      margin: 4px auto 0;
+      max-width: 660px;
+      margin: 4px auto 2px;
     }
-
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 550;
-      color: var(--text-secondary);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
+    .hero-eyebrow {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.008em;
+      margin-bottom: 10px;
     }
-
     .hero h1 {
-      font-size: clamp(28px, 4.2vw, 40px);
-      font-weight: 650;
-      letter-spacing: -0.035em;
-      line-height: 1.12;
-      color: var(--text);
+      font-size: clamp(32px, 4.8vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+      color: var(--ink);
+      text-wrap: balance;
     }
-
-    .hero h1 .grad-text {
-      background: var(--gradient);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
+    .hero h1 .muted-ink { color: var(--muted); }
     .hero p {
-      margin-top: 11px;
-      font-size: 15px;
-      color: var(--text-secondary);
-      line-height: 1.55;
+      margin-top: 12px;
+      font-size: 15.5px;
+      color: var(--muted);
+      line-height: 1.5;
     }
+    .hero p strong { color: var(--ink); font-weight: 600; }
 
     /* Segmented Pill Tabs */
-    .tabs-wrap {
-      display: flex;
-      justify-content: center;
-      overflow-x: auto;
-      padding-bottom: 2px;
+    .controls-stack {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
     }
-
+    .tabs-wrap { overflow-x: auto; max-width: 100%; }
     .tabs {
       display: inline-flex;
       gap: 4px;
-      padding: 5px;
+      padding: 4px;
       border-radius: 999px;
-      background: rgba(226, 232, 240, 0.55);
-      border: 1px solid rgba(203, 213, 225, 0.55);
+      background: #e8e8ed;
     }
-
     .tab-btn {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 550;
-      padding: 9px 18px;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 18px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+      font-family: inherit;
       transition: all 0.18s ease;
     }
-
-    .tab-btn:hover { color: var(--text); }
-
+    .tab-btn:hover { color: var(--ink); }
     .tab-btn.active {
-      background: var(--surface);
-      color: var(--text);
+      background: #fff;
+      color: var(--ink);
       font-weight: 600;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
     }
-
     .count-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
       margin-left: 5px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 650;
-      background: var(--surface-subtle);
-      color: var(--accent-indigo);
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Cards */
+    /* Compact Market Switcher */
+    .market-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .market-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .curr-quick {
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .curr-quick:hover { border-color: var(--hairline-strong); color: var(--ink); background: #fff; }
+    .curr-quick.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Surfaces */
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 26px;
-      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(0, 0, 0, 0.045);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02), 0 12px 32px -18px rgba(0, 0, 0, 0.08);
     }
-
-    .card-subtle {
+    .card-soft {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(0, 0, 0, 0.045);
+      border-radius: 20px;
+      padding: 22px;
     }
 
     .grid-main {
@@ -256,223 +274,228 @@
       gap: 20px;
       align-items: start;
     }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 
     @media (max-width: 860px) {
       .grid-main { grid-template-columns: 1fr; }
       .grid-3 { grid-template-columns: 1fr 1fr; }
-      .grid-4.services { grid-template-columns: 1fr 1fr; }
-      .grid-4.kpis { grid-template-columns: 1fr 1fr; }
+      .grid-4.services, .grid-4.kpis { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 560px) {
-      .card { padding: 18px; }
+      .card { padding: 20px; border-radius: 20px; }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .topbar-inner { padding: 12px 14px; }
-      .shell { padding: 20px 14px 44px; }
+      .shell { padding: 24px 14px 48px; }
+      .tab-btn { padding: 7px 11px; font-size: 11.5px; }
+      .count-pill { margin-left: 3px; min-width: 16px; height: 16px; font-size: 10px; }
     }
 
-    .hidden { display: none !important; }
-    .stack { display: grid; gap: 20px; }
-    .stack-sm { display: grid; gap: 12px; }
-
-    .label-xs {
+    .step-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 10px;
     }
 
-    /* Service Picker */
+    /* Service Tiles */
     .service-opt {
       text-align: left;
       padding: 13px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
+      border-radius: 14px;
+      border: 1px solid var(--hairline-strong);
       background: #fff;
       cursor: pointer;
-      transition: all 0.16s ease;
       font-family: inherit;
+      transition: all 0.16s ease;
     }
-    .service-opt:hover { border-color: #cbd5e1; background: #fafcff; }
-    .service-opt .s-title {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .service-opt .s-desc {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .service-opt:hover { border-color: rgba(0, 0, 0, 0.28); background: #fbfbfd; }
+    .service-opt .s-title { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+    .service-opt .s-desc { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .service-opt.active {
-      border-color: var(--accent-indigo);
-      background: linear-gradient(180deg, rgba(79, 70, 229, 0.05) 0%, rgba(37, 99, 235, 0.03) 100%);
-      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.35);
+      border-color: var(--accent);
+      background: rgba(0, 113, 227, 0.04);
+      box-shadow: 0 0 0 1px var(--accent);
     }
-    .service-opt.active .s-title { color: var(--accent-indigo); }
+    .service-opt.active .s-title { color: var(--accent); }
 
     /* Inputs */
     label.field span {
       display: block;
-      font-size: 12.5px;
-      font-weight: 550;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
     }
-
     input[type="text"], input[type="email"], input[type="date"], select {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--hairline-strong);
       background: #fff;
-      color: var(--text);
-      font-size: 14px;
+      color: var(--ink);
+      font-size: 13.5px;
       font-family: inherit;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:focus, select:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
     }
 
-    /* Addons */
+    /* Add-ons */
     .addon-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 1px solid var(--border);
+      border: 1px solid var(--hairline-strong);
       border-radius: 12px;
       padding: 11px 13px;
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
       background: #fff;
       transition: all 0.14s ease;
     }
-    .addon-row:hover { border-color: var(--border-strong); background: #fafbfd; }
-    .addon-left { display: flex; align-items: center; gap: 9px; font-weight: 500; }
-    .addon-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-indigo); cursor: pointer; }
+    .addon-row:hover { border-color: rgba(0, 0, 0, 0.25); background: #fbfbfd; }
+    .addon-left { display: flex; align-items: center; gap: 9px; font-weight: 500; color: var(--ink); }
+    .addon-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
     .addon-price { font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    /* Buttons */
+    /* Primary Button (Apple Cobalt) */
     .btn-primary {
       width: 100%;
       border: none;
-      background: var(--gradient);
+      background: var(--accent);
       color: #fff;
       font-size: 14.5px;
-      font-weight: 600;
-      padding: 14px 18px;
-      border-radius: 13px;
+      font-weight: 500;
+      padding: 13px 20px;
+      border-radius: 999px;
       cursor: pointer;
       font-family: inherit;
       letter-spacing: -0.01em;
-      box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.55);
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: background 0.18s ease, transform 0.12s ease;
     }
-    .btn-primary:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
     .btn-primary:active { transform: translateY(0); }
 
-    /* Summary Card */
+    .divider { border-top: 1px solid var(--hairline); padding-top: 20px; }
+
+    /* Obsidian Estimate Summary Card */
     .summary-card {
       position: sticky;
-      top: 84px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
+      top: 68px;
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      border-radius: 24px;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.35);
     }
-
-    .summary-accent {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--gradient);
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-
-    .price-big {
-      font-size: clamp(32px, 3.6vw, 40px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      background: var(--gradient);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin: 10px 0 4px;
-      line-height: 1.1;
-    }
-
-    .freq-badge {
-      font-size: 11.5px;
+    .summary-kicker {
+      font-size: 11px;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--success-bg);
-      color: var(--success);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--dark-muted);
     }
-
-    .summary-list { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .freq-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .price-big {
+      font-size: clamp(29px, 3vw, 38px);
+      font-weight: 600;
+      letter-spacing: -0.038em;
+      line-height: 1.12;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin: 14px 0 6px;
+    }
+    .summary-note {
+      font-size: 12.5px;
+      color: var(--dark-muted);
+      line-height: 1.48;
+    }
+    .summary-list {
+      margin-top: 20px;
+      padding-top: 10px;
+      border-top: 1px solid var(--dark-line);
+    }
     .summary-row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       font-size: 13px;
-      padding: 8px 0;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
-    .summary-row:last-child { border-bottom: none; }
-    .summary-row .k { color: var(--muted); }
-    .summary-row .v { color: var(--text); font-weight: 600; text-align: right; }
+    .summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .summary-row .k { color: var(--dark-muted); }
+    .summary-row .v { color: var(--dark-ink); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
 
     .benefit-item {
       display: flex;
       align-items: flex-start;
       gap: 10px;
       font-size: 13px;
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
+      line-height: 1.45;
     }
-    .check-circle {
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: var(--success-bg);
-      color: var(--success);
-      font-size: 11px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
+    .check-dot {
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
       flex-shrink: 0;
       margin-top: 1px;
     }
 
-    /* Replies */
+    /* Light Summary rows (used inside Owner Alert card) */
+    .summary-row.light { border-bottom-color: #f0f0f2; }
+    .summary-row.light .k { color: var(--muted); }
+    .summary-row.light .v { color: var(--ink); font-weight: 600; }
+
+    /* Reply Previews */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .status-tag.green { background: var(--green-bg); color: var(--green-ink); }
     .message-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
       padding: 18px;
       font-size: 13.5px;
       line-height: 1.62;
       white-space: pre-line;
-      color: var(--text);
+      color: var(--ink);
     }
-
     .wa-box {
-      background: var(--wa-bg);
+      background: var(--green-bg);
       border: 1px solid #bbf7d0;
       border-radius: 16px 16px 16px 4px;
       padding: 16px 18px;
@@ -482,94 +505,84 @@
       color: #14532d;
     }
 
-    .status-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .status-tag.green { background: var(--success-bg); color: var(--success); }
-    .status-tag.blue { background: #eff6ff; color: var(--accent-blue); }
-
-    /* KPI */
-    .kpi-label { font-size: 12px; font-weight: 550; color: var(--muted); }
+    /* KPI Strip */
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
     .kpi-val {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.032em;
       font-variant-numeric: tabular-nums;
-      margin-top: 5px;
-      color: var(--text);
+      margin-top: 4px;
+      color: var(--ink);
     }
 
-    /* Table */
+    /* CRM Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 13px; }
-    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid #f1f5f9; }
+    th, td { text-align: left; padding: 13px 18px; border-bottom: 1px solid #f0f0f2; }
     th {
       font-size: 11px;
-      font-weight: 650;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.045em;
       color: var(--muted);
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+      border-bottom: 1px solid var(--hairline);
     }
-    tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: #fafcff; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fbfbfd; }
 
-    .divider { border-top: 1px solid var(--border); padding-top: 18px; }
-
+    /* Footer */
     footer {
       text-align: center;
       font-size: 12px;
       color: var(--muted);
-      padding-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      margin-top: 10px;
     }
-    footer strong { color: var(--text-secondary); font-weight: 600; }
+    footer a { color: var(--ink-secondary); text-decoration: none; font-weight: 500; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <!-- Sticky Glass Topbar -->
+  <!-- Ultra-thin Frosted Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="spark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
             <path d="M12 2C12.7 7.6 16.4 11.3 22 12C16.4 12.7 12.7 16.4 12 22C11.3 16.4 7.6 12.7 2 12C7.6 11.3 11.3 7.6 12 2Z" fill="#ffffff"/>
           </svg>
         </div>
-        <div style="min-width:0;">
-          <div id="headerCompany" class="brand-title">Sparkle &amp; Shine Cleaning</div>
-          <div class="brand-sub"><span class="live-dot"></span><span id="headerCity">Serving Dubai &amp; UAE</span></div>
-        </div>
+        <div id="headerCompany" class="brand-title">Sparkle &amp; Shine Demo</div>
+        <span class="brand-sep">|</span>
+        <span class="brand-sub"><span class="live-dot"></span><span id="headerCity">Serving Austin</span></span>
       </div>
       <div class="top-actions">
-        <button id="openCustomizerBtn" class="btn-ghost" type="button">Customize Link</button>
+        <a class="nav-link" href="https://gopi1212096.github.io/" target="_blank" rel="noopener">Main Site</a>
+        <button id="openCustomizerBtn" class="btn-pill-sm" type="button">Customize Link</button>
       </div>
     </div>
   </header>
 
   <div class="shell">
-    <!-- Clean Founder Customizer -->
+    <!-- Founder Customizer -->
     <section id="customizerPanel" class="card hidden stack-sm">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
         <div>
-          <h3 style="font-size:15px;font-weight:650;">Brand Customizer (Founder Tool)</h3>
-          <p style="font-size:12.5px;color:var(--muted);">Switch company name, city, currency (AED / $ / £ / C$ / A$), phone, or email in one click.</p>
+          <h3 style="font-size:15px;font-weight:600;letter-spacing:-0.015em;">Prospect Brand Customizer</h3>
+          <p style="font-size:12.5px;color:var(--muted);">Generate a branded single-currency link (<code>?clean=1</code>) for any cleaning company in seconds.</p>
         </div>
-        <button id="closeCustomizerBtn" class="btn-ghost" type="button">Close</button>
+        <button id="closeCustomizerBtn" class="btn-pill-sm" type="button">Close</button>
       </div>
       <div class="grid-3">
         <label class="field"><span>Company Name</span><input id="custCompany" type="text" /></label>
         <label class="field"><span>City / Region</span><input id="custCity" type="text" /></label>
         <label class="field"><span>Currency</span>
           <select id="custCurrency">
-            <option value="AED ">AED (Dubai / UAE)</option>
             <option value="$">$ (USD)</option>
+            <option value="AED ">AED (UAE)</option>
             <option value="£">£ (GBP)</option>
             <option value="C$">C$ (CAD)</option>
             <option value="A$">A$ (AUD)</option>
@@ -578,49 +591,45 @@
         <label class="field"><span>WhatsApp / Phone</span><input id="custPhone" type="text" /></label>
         <label class="field"><span>Owner Email</span><input id="custEmail" type="email" /></label>
         <div style="display:flex;align-items:end;gap:8px;">
-          <button id="applyBrandBtn" class="btn-primary" style="padding:11px 14px;" type="button">Apply</button>
-          <button id="copyUrlBtn" class="btn-ghost" style="padding:11px 14px;border-radius:12px;white-space:nowrap;" type="button">Copy Link</button>
+          <button id="applyBrandBtn" class="btn-primary" style="padding:10px 14px;font-size:13px;" type="button">Apply</button>
+          <button id="copyUrlBtn" class="btn-pill-sm" style="padding:10px 14px;white-space:nowrap;" type="button">Copy Link</button>
         </div>
       </div>
-      <p id="copyMsg" class="hidden" style="font-size:12.5px;color:var(--success);font-weight:600;">✓ Custom clean prospect link copied to clipboard.</p>
+      <p id="copyMsg" class="hidden" style="font-size:12.5px;color:var(--green-ink);font-weight:600;">Custom clean prospect link copied to clipboard.</p>
     </section>
 
-    <!-- Minimal Executive Hero -->
+    <!-- Minimal Hero -->
     <section class="hero">
-      <div class="hero-pill">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2C12.7 7.6 16.4 11.3 22 12C16.4 12.7 12.7 16.4 12 22C11.3 16.4 7.6 12.7 2 12C7.6 11.3 11.3 7.6 12 2Z" fill="#4f46e5"/>
-        </svg>
-        Instant Quote &amp; Automated Lead Recovery
-      </div>
-      <h1>Get an exact estimate <span class="grad-text">in seconds.</span></h1>
-      <p>Interactive booking estimate, instant email &amp; WhatsApp confirmation in under 60 seconds, and an automatic lead CRM dashboard built for <strong id="heroCompany" style="color:var(--text);">Sparkle &amp; Shine Cleaning</strong>.</p>
+      <div class="hero-eyebrow">Interactive Preview · Instant Quote Engine</div>
+      <h1>Get an estimate. <span class="muted-ink">In seconds.</span></h1>
+      <p>Live estimate calculation, automated Email &amp; WhatsApp confirmation under 60 seconds, and native CRM logging for <strong id="heroCompany">Sparkle &amp; Shine Demo</strong>.</p>
     </section>
 
-    <!-- Segmented Pill Nav -->
-    <div class="tabs-wrap">
-      <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="calculator" type="button">Quote Calculator</button>
-        <button class="tab-btn" data-tab="reply" type="button">Instant Reply (&lt;60s)</button>
-        <button class="tab-btn" data-tab="dashboard" type="button">Lead CRM <span id="leadCountBadge" class="count-pill">2</span></button>
-      </nav>
-    </div>
+    <!-- Segmented Tabs + Market Switcher -->
+    <div class="controls-stack">
+      <div class="tabs-wrap">
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="calculator" type="button">Quote Calculator</button>
+          <button class="tab-btn" data-tab="reply" type="button">Instant Reply</button>
+          <button class="tab-btn" data-tab="dashboard" type="button">Lead CRM <span id="leadCountBadge" class="count-pill">2</span></button>
+        </nav>
+      </div>
 
-    <!-- Visible Multi-Country Currency Switcher (hidden on ?clean=1 prospect links) -->
-    <div id="currencyBar" style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-10px;">
-      <span style="font-size:12px;color:var(--muted);font-weight:550;">Market:</span>
-      <button class="btn-ghost curr-quick" data-curr="$" data-city="Austin" data-phone="(512) 555-0192" data-email="hello@sparkleshine.example" type="button">USD ($)</button>
-      <button class="btn-ghost curr-quick" data-curr="AED " data-city="Dubai" data-phone="+971 50 555 0192" data-email="hello@sparkleshine.ae" type="button">AED (UAE)</button>
-      <button class="btn-ghost curr-quick" data-curr="£" data-city="Manchester" data-phone="0161 555 0192" data-email="hello@sparkleshine.co.uk" type="button">GBP (£)</button>
-      <button class="btn-ghost curr-quick" data-curr="C$" data-city="Toronto" data-phone="(416) 555-0192" data-email="hello@sparkleshine.ca" type="button">CAD (C$)</button>
-      <button class="btn-ghost curr-quick" data-curr="A$" data-city="Brisbane" data-phone="(07) 5550 0192" data-email="hello@sparkleshine.com.au" type="button">AUD (A$)</button>
+      <div id="currencyBar" class="market-bar">
+        <span class="market-label">Market</span>
+        <button class="curr-quick" data-curr="$" data-city="Austin" data-phone="(512) 555-0192" data-email="hello@sparkleshine.example" type="button">USD ($)</button>
+        <button class="curr-quick" data-curr="AED " data-city="Dubai" data-phone="+971 50 555 0192" data-email="hello@sparkleshine.ae" type="button">AED (UAE)</button>
+        <button class="curr-quick" data-curr="£" data-city="Manchester" data-phone="0161 555 0192" data-email="hello@sparkleshine.co.uk" type="button">GBP (£)</button>
+        <button class="curr-quick" data-curr="C$" data-city="Toronto" data-phone="(416) 555-0192" data-email="hello@sparkleshine.ca" type="button">CAD (C$)</button>
+        <button class="curr-quick" data-curr="A$" data-city="Brisbane" data-phone="(07) 5550 0192" data-email="hello@sparkleshine.com.au" type="button">AUD (A$)</button>
+      </div>
     </div>
 
     <!-- TAB 1: Quote Calculator -->
     <main id="tab-calculator" class="tab-panel grid-main">
       <div class="card stack">
         <div>
-          <span class="label-xs">1 · Select Service</span>
+          <span class="step-label">01 · Select Service</span>
           <div class="grid-4 services">
             <button type="button" data-service="standard" data-mult="1" class="service-opt active">
               <span class="s-title">Standard</span>
@@ -636,13 +645,13 @@
             </button>
             <button type="button" data-service="office" data-mult="1.4" class="service-opt">
               <span class="s-title">Office / Airbnb</span>
-              <span class="s-desc">Turnover &amp; commercial</span>
+              <span class="s-desc">Turnover &amp; office</span>
             </button>
           </div>
         </div>
 
         <div>
-          <span class="label-xs">2 · Property Details</span>
+          <span class="step-label">02 · Property Details</span>
           <div class="grid-3">
             <label class="field">
               <span>Bedrooms / Size</span>
@@ -667,70 +676,70 @@
               <span>Frequency</span>
               <select id="frequency">
                 <option value="1" data-label="One-time">One-time</option>
-                <option value="0.95" data-label="Monthly (-5%)">Monthly (save 5%)</option>
-                <option value="0.85" data-label="Bi-weekly (-15%)" selected>Bi-weekly (save 15%)</option>
-                <option value="0.80" data-label="Weekly (-20%)">Weekly (save 20%)</option>
+                <option value="0.95" data-label="Monthly (-5%)">Monthly (-5%)</option>
+                <option value="0.85" data-label="Bi-weekly (-15%)" selected>Bi-weekly (-15%)</option>
+                <option value="0.80" data-label="Weekly (-20%)">Weekly (-20%)</option>
               </select>
             </label>
           </div>
         </div>
 
         <div>
-          <span class="label-xs">3 · Optional Add-Ons</span>
+          <span class="step-label">03 · Optional Add-Ons</span>
           <div class="grid-2" id="addonsGrid"></div>
         </div>
 
         <form id="quoteForm" class="divider stack-sm">
-          <span class="label-xs" style="margin-bottom:2px;">4 · Send Instant Quote</span>
+          <span class="step-label" style="margin-bottom:2px;">04 · Send Instant Quote</span>
           <div class="grid-2">
             <input id="custNameInput" required type="text" placeholder="Full name" />
             <input id="custEmailInput" required type="email" placeholder="Email address" />
-            <input id="custZipInput" required type="text" placeholder="Area / Community / ZIP" />
+            <input id="custZipInput" required type="text" placeholder="ZIP Code" />
             <input id="custDateInput" required type="date" />
           </div>
-          <button class="btn-primary" type="submit">Preview Instant Quote &amp; Auto-Reply →</button>
-          <p style="font-size:12px;color:var(--muted);text-align:center;">Interactive preview — submitting loads Tab 2 (Email + WhatsApp) and logs the lead in Tab 3.</p>
+          <button class="btn-primary" type="submit">Preview instant reply &amp; CRM log</button>
+          <p style="font-size:12px;color:var(--muted);text-align:center;">Demo mode: no real email is sent — submitting immediately opens Instant Reply and logs the lead in Lead CRM.</p>
         </form>
       </div>
 
-      <!-- Sticky Summary -->
+      <!-- Obsidian Sticky Summary -->
       <aside class="stack-sm">
         <div class="summary-card">
-          <div class="summary-accent"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span class="label-xs" style="margin:0;">Estimated Range</span>
+          <div class="summary-head">
+            <span class="summary-kicker">Estimated Range</span>
             <span id="estFrequencyBadge" class="freq-badge">Bi-weekly (-15%)</span>
           </div>
-          <div id="priceRange" class="price-big">AED 290 – 345</div>
-          <p style="font-size:12.5px;color:var(--muted);">Indicative estimate for <span id="summaryCity">Dubai</span>. Final total confirmed before service.</p>
+          <div id="priceRange" class="price-big">$165 – 195</div>
+          <p class="summary-note">Indicative estimate for <span id="summaryCity">Austin</span>. Final total confirmed prior to service.</p>
           <div class="summary-list">
             <div class="summary-row"><span class="k">Service</span><span class="v" id="sumService">Standard Clean</span></div>
             <div class="summary-row"><span class="k">Property</span><span class="v" id="sumSize">2 Bed / 2 Bath</span></div>
             <div class="summary-row"><span class="k">Add-ons</span><span class="v" id="sumAddons">None</span></div>
-            <div class="summary-row"><span class="k">Est. Duration</span><span class="v" id="sumHours">~2.5 – 3.5 hrs</span></div>
+            <div class="summary-row"><span class="k">Est. Duration</span><span class="v" id="sumHours">~3.0 – 4.0 hrs</span></div>
+            <div class="summary-row"><span class="k">Auto-Reply</span><span class="v" style="color:var(--green);">~2.0 sec</span></div>
           </div>
         </div>
 
-        <div class="card-subtle stack-sm">
-          <h3 style="font-size:13.5px;font-weight:650;">Included in Every Install</h3>
-          <div class="benefit-item"><span class="check-circle">✓</span><span>Visitors see an instant estimate in <strong style="color:var(--text);">15 seconds</strong> instead of leaving.</span></div>
-          <div class="benefit-item"><span class="check-circle">✓</span><span>Automated <strong style="color:var(--text);">Email + WhatsApp-ready reply</strong> sent 24/7, even on weekends.</span></div>
-          <div class="benefit-item"><span class="check-circle">✓</span><span>Every lead logs straight into your live <strong style="color:var(--text);">Google Sheet CRM</strong>.</span></div>
+        <div class="card-soft stack-sm">
+          <h3 style="font-size:13.5px;font-weight:600;letter-spacing:-0.012em;">Included in Every Install</h3>
+          <div class="benefit-item"><span class="check-dot">✓</span><span>Instant estimate in <strong style="color:var(--ink);">15 seconds</strong> on mobile or desktop.</span></div>
+          <div class="benefit-item"><span class="check-dot">✓</span><span>Automated <strong style="color:var(--ink);">Email + WhatsApp reply</strong> 24/7, even on weekends.</span></div>
+          <div class="benefit-item"><span class="check-dot">✓</span><span>Direct sync into your own <strong style="color:var(--ink);">Google Sheet CRM</strong>.</span></div>
         </div>
       </aside>
     </main>
 
-    <!-- TAB 2: Instant Email + WhatsApp Auto-Reply -->
+    <!-- TAB 2: Instant Reply Preview -->
     <section id="tab-reply" class="tab-panel hidden grid-2">
       <div class="card stack-sm">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="status-tag green"><span class="live-dot"></span>Email Auto-Reply · 2 sec</span>
-          <span style="font-size:12px;color:var(--muted);">Sent automatically</span>
+          <span class="status-tag green"><span class="live-dot"></span>Email Auto-Reply · 2.0 sec</span>
+          <span style="font-size:12px;color:var(--muted);">Automated dispatch</span>
         </div>
-        <h3 id="replySubject" style="font-size:15px;font-weight:650;">Your instant cleaning estimate</h3>
+        <h3 id="replySubject" style="font-size:15px;font-weight:600;letter-spacing:-0.015em;">Your instant cleaning estimate</h3>
         <div style="font-size:12.5px;color:var(--muted);line-height:1.5;">
-          <div><strong style="color:var(--text-secondary);">From:</strong> <span id="replyFrom"></span></div>
-          <div><strong style="color:var(--text-secondary);">To:</strong> <span id="replyTo">customer@example.com</span></div>
+          <div><strong style="color:var(--ink-secondary);">From:</strong> <span id="replyFrom"></span></div>
+          <div><strong style="color:var(--ink-secondary);">To:</strong> <span id="replyTo">customer@example.com</span></div>
         </div>
         <div id="replyBody" class="message-box"></div>
       </div>
@@ -738,42 +747,44 @@
       <div class="stack-sm">
         <div class="card stack-sm">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="status-tag green" style="background:var(--wa-bg);color:var(--wa);">● WhatsApp Quick Reply</span>
-            <span style="font-size:12px;color:var(--muted);">Ready in 1 tap</span>
+            <span class="status-tag green">● WhatsApp Quick Reply</span>
+            <span style="font-size:12px;color:var(--muted);">1-tap ready</span>
           </div>
           <div id="waBody" class="wa-box"></div>
         </div>
 
         <div class="card stack-sm">
-          <span class="status-tag blue">● Instant Owner Alert</span>
-          <div class="summary-list" style="margin-top:4px;border-top:none;padding-top:0;">
-            <div class="summary-row"><span class="k">Customer</span><span class="v" id="alertName">Preview Customer</span></div>
-            <div class="summary-row"><span class="k">Email</span><span class="v" id="alertEmail" style="word-break:break-all;">customer@example.com</span></div>
-            <div class="summary-row"><span class="k">Area / ZIP</span><span class="v" id="alertZip">Dubai Marina</span></div>
-            <div class="summary-row"><span class="k">Service</span><span class="v" id="alertJob">Standard Clean</span></div>
-            <div class="summary-row"><span class="k">Estimate Sent</span><span class="v" id="alertPrice" style="color:var(--accent-indigo);">AED 290 – 345</span></div>
-            <div class="summary-row"><span class="k">Response Time</span><span class="v" style="color:var(--success);">2 seconds</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="status-tag">● Instant Owner Alert</span>
+            <span style="font-size:12px;color:var(--green-ink);font-weight:600;">2.0 sec</span>
+          </div>
+          <div style="border-top:1px solid var(--hairline);padding-top:6px;">
+            <div class="summary-row light"><span class="k">Customer</span><span class="v" id="alertName">Preview Customer</span></div>
+            <div class="summary-row light"><span class="k">Email</span><span class="v" id="alertEmail" style="word-break:break-all;">customer@example.com</span></div>
+            <div class="summary-row light"><span class="k">Area / ZIP</span><span class="v" id="alertZip">78701</span></div>
+            <div class="summary-row light"><span class="k">Service</span><span class="v" id="alertJob">Standard Clean</span></div>
+            <div class="summary-row light"><span class="k">Estimate Sent</span><span class="v" id="alertPrice">$165 – 195</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: Owner Lead CRM -->
+    <!-- TAB 3: Lead CRM -->
     <section id="tab-dashboard" class="tab-panel hidden stack">
       <div class="grid-4 kpis">
-        <div class="card-subtle"><div class="kpi-label">Total Inquiries</div><div id="kpiTotal" class="kpi-val">2</div></div>
-        <div class="card-subtle"><div class="kpi-label">Pipeline Value</div><div id="kpiValue" class="kpi-val">AED 1,115</div></div>
-        <div class="card-subtle"><div class="kpi-label">Avg Reply Time</div><div class="kpi-val" style="color:var(--success);">2 sec</div></div>
-        <div class="card-subtle"><div class="kpi-label">Booked Jobs</div><div id="kpiBooked" class="kpi-val">1</div></div>
+        <div class="card-soft"><div class="kpi-label">Total Inquiries</div><div id="kpiTotal" class="kpi-val">2</div></div>
+        <div class="card-soft"><div class="kpi-label">Pipeline Value</div><div id="kpiValue" class="kpi-val">$455</div></div>
+        <div class="card-soft"><div class="kpi-label">Avg Reply Time</div><div class="kpi-val" style="color:var(--green-ink);">2.0s</div></div>
+        <div class="card-soft"><div class="kpi-label">Booked Jobs</div><div id="kpiBooked" class="kpi-val">1</div></div>
       </div>
 
       <div class="card" style="padding:0;overflow:hidden;">
-        <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="padding:20px 24px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
-            <h3 style="font-size:15px;font-weight:650;">Lead Pipeline (Mirrors Live Google Sheet)</h3>
-            <p style="font-size:12.5px;color:var(--muted);">Every submission from Quote Calculator appears at the top automatically.</p>
+            <h3 style="font-size:15px;font-weight:600;letter-spacing:-0.015em;">Lead Pipeline (Mirrors Live Google Sheet)</h3>
+            <p style="font-size:12.5px;color:var(--muted);">Every quote submitted in Quote Calculator logs at the top immediately.</p>
           </div>
-          <button id="resetBtn" class="btn-ghost" type="button">Reset Demo</button>
+          <button id="resetBtn" class="btn-pill-sm" type="button">Reset Demo</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -787,13 +798,13 @@
     </section>
 
     <footer>
-      Instant Quote &amp; Lead Recovery System · Prepared by <strong>Gopi Krishna</strong> · Works standalone or embedded on any website.
+      Copyright © 2026 <a href="https://gopi1212096.github.io/" target="_blank" rel="noopener">Gopi Krishna</a> · Instant Quote &amp; Lead Recovery System.
     </footer>
   </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const STORAGE_KEY = 'iq_gemini_demo_v2';
+    const STORAGE_KEY = 'iq_apple_demo_v1';
 
     const rawCurr = params.get('currency') || '$';
     const currTrim = rawCurr.trim().toUpperCase();
@@ -893,43 +904,38 @@
       const k = getCurrKey();
       if (k === 'AED') {
         return [
-          { name: 'Ayesha Rahman (Sample)', email: 'ayesha.r@example.ae', zip: 'Dubai Marina', job: 'Deep Clean · 3B/3B · One-time', date: '2026-12-28', low: 760, high: 890, replyTime: '2 sec', status: 'Booked' },
-          { name: 'Omar Al Mansoori (Sample)', email: 'omar.m@example.ae', zip: 'Downtown Dubai', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 310, high: 370, replyTime: '2 sec', status: 'Price Sent' },
+          { name: 'Ayesha Rahman (Sample)', email: 'ayesha.r@example.ae', zip: 'Dubai Marina', job: 'Deep Clean · 3B/3B · One-time', date: '2026-12-28', low: 760, high: 890, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Omar Al Mansoori (Sample)', email: 'omar.m@example.ae', zip: 'Downtown Dubai', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 310, high: 370, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       if (k === 'GBP') {
         return [
-          { name: 'Chloe Evans (Sample)', email: 'chloe.e@example.co.uk', zip: 'M20 2RN', job: 'End of Tenancy · 3B/2B · One-time', date: '2026-12-28', low: 215, high: 255, replyTime: '2 sec', status: 'Booked' },
-          { name: 'Oliver Grant (Sample)', email: 'oliver.g@example.co.uk', zip: 'M1 4BT', job: 'Domestic Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 130, high: 155, replyTime: '2 sec', status: 'Price Sent' },
+          { name: 'Chloe Evans (Sample)', email: 'chloe.e@example.co.uk', zip: 'M20 2RN', job: 'End of Tenancy · 3B/2B · One-time', date: '2026-12-28', low: 215, high: 255, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Oliver Grant (Sample)', email: 'oliver.g@example.co.uk', zip: 'M1 4BT', job: 'Domestic Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 130, high: 155, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       if (k === 'CAD') {
         return [
-          { name: 'Maya Patel (Sample)', email: 'maya.p@example.ca', zip: 'M5V 2T6', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 345, high: 410, replyTime: '2 sec', status: 'Booked' },
-          { name: 'Liam Thompson (Sample)', email: 'liam.t@example.ca', zip: 'M4W 1A8', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 225, high: 265, replyTime: '2 sec', status: 'Price Sent' },
+          { name: 'Maya Patel (Sample)', email: 'maya.p@example.ca', zip: 'M5V 2T6', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 345, high: 410, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Liam Thompson (Sample)', email: 'liam.t@example.ca', zip: 'M4W 1A8', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 225, high: 265, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       if (k === 'AUD') {
         return [
-          { name: 'Sophie Wilson (Sample)', email: 'sophie.w@example.com.au', zip: '4000', job: 'Bond / Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 380, high: 445, replyTime: '2 sec', status: 'Booked' },
-          { name: 'Noah Campbell (Sample)', email: 'noah.c@example.com.au', zip: '4006', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 245, high: 290, replyTime: '2 sec', status: 'Price Sent' },
+          { name: 'Sophie Wilson (Sample)', email: 'sophie.w@example.com.au', zip: '4000', job: 'Bond / Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 380, high: 445, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Noah Campbell (Sample)', email: 'noah.c@example.com.au', zip: '4006', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 245, high: 290, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       return [
-        { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: '78704', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 255, high: 295, replyTime: '2 sec', status: 'Booked' },
-        { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 165, high: 195, replyTime: '2 sec', status: 'Price Sent' },
+        { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: '78704', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 255, high: 295, replyTime: '2.0s', status: 'Booked' },
+        { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 165, high: 195, replyTime: '2.0s', status: 'Price Sent' },
       ];
     }
 
     function syncCurrencyButtons() {
       const k = brand.currency.trim();
       document.querySelectorAll('.curr-quick').forEach(btn => {
-        const active = btn.dataset.curr.trim() === k;
-        btn.style.background = active ? 'var(--surface)' : '';
-        btn.style.borderColor = active ? 'var(--accent-indigo)' : 'var(--border)';
-        btn.style.color = active ? 'var(--accent-indigo)' : 'var(--text-secondary)';
-        btn.style.boxShadow = active ? '0 0 0 1px rgba(79,70,229,0.25)' : '';
-        btn.style.fontWeight = active ? '650' : '550';
+        btn.classList.toggle('active', btn.dataset.curr.trim() === k);
       });
     }
 
@@ -1017,7 +1023,7 @@
 
     function renderQuote() {
       const q = computeQuote();
-      document.getElementById('priceRange').textContent = `${fmtRange(q.low, q.high)}`;
+      document.getElementById('priceRange').textContent = fmtRange(q.low, q.high);
       document.getElementById('estFrequencyBadge').textContent = q.freqLabel;
       document.getElementById('sumService').textContent = selectedService.label;
       document.getElementById('sumSize').textContent = `${q.beds} Bed / ${q.baths} Bath`;
@@ -1056,7 +1062,7 @@ ${brand.company}
 ${brand.phone}`;
 
       document.getElementById('waBody').textContent =
-`Hi ${name}! Thanks for requesting a quote with ${brand.company} ✨
+`Hi ${name}! Thanks for requesting a quote with ${brand.company}.
 
 Estimate: *${fmtRange(low, high)}*
 Service: ${job}
@@ -1068,7 +1074,7 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
       document.getElementById('alertEmail').textContent = email;
       document.getElementById('alertZip').textContent = zip;
       document.getElementById('alertJob').textContent = job;
-      document.getElementById('alertPrice').textContent = `${fmtRange(low, high)}`;
+      document.getElementById('alertPrice').textContent = fmtRange(low, high);
     }
 
     function renderDashboard() {
@@ -1080,14 +1086,14 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
         if (lead.status === 'Booked' || lead.status === 'Won') booked++;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong style="color:var(--text);">${escapeHtml(lead.name)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHtml(lead.email)}</div></td>
+          <td><strong style="color:var(--ink);font-weight:600;">${escapeHtml(lead.name)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHtml(lead.email)}</div></td>
           <td>${escapeHtml(lead.job)}</td>
           <td>${escapeHtml(lead.zip)}</td>
-          <td style="font-variant-numeric:tabular-nums;">${escapeHtml(lead.date)}</td>
-          <td style="font-variant-numeric:tabular-nums;"><strong>${fmtRange(lead.low, lead.high)}</strong></td>
-          <td style="color:var(--success);font-weight:600;">${escapeHtml(lead.replyTime)}</td>
+          <td style="font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(lead.date)}</td>
+          <td style="font-variant-numeric:tabular-nums;white-space:nowrap;"><strong>${fmtRange(lead.low, lead.high)}</strong></td>
+          <td style="color:var(--green-ink);font-weight:600;font-variant-numeric:tabular-nums;">${escapeHtml(lead.replyTime)}</td>
           <td>
-            <select data-idx="${idx}" class="status-select" style="width:auto;padding:6px 10px;font-size:12px;border-radius:8px;">
+            <select data-idx="${idx}" class="status-select" style="width:auto;padding:5px 9px;font-size:12px;border-radius:8px;">
               ${['New', 'Price Sent', 'Booked', 'Won', 'Lost'].map(s => `<option value="${s}" ${lead.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </td>`;
@@ -1133,7 +1139,7 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
         date: document.getElementById('custDateInput').value,
         job: `${selectedService.label} · ${q.beds}B/${q.baths}B · ${q.freqLabel}`,
         addonsText: q.addonNames.length ? q.addonNames.join(', ') : 'None',
-        low: q.low, high: q.high, replyTime: '2 sec', status: 'New',
+        low: q.low, high: q.high, replyTime: '2.0s', status: 'New',
       };
       leads.unshift(sub);
       saveLeads(leads);
