@@ -602,7 +602,7 @@
     <section class="hero">
       <div class="hero-eyebrow">Interactive Preview · Instant Quote Engine</div>
       <h1>Get an estimate. <span class="muted-ink">In seconds.</span></h1>
-      <p>Live estimate calculation, automated Email &amp; WhatsApp confirmation under 60 seconds, and native CRM logging for <strong id="heroCompany">Sparkle &amp; Shine Demo</strong>.</p>
+      <p>Live estimate calculation, automatic email replies in under 60 seconds, 1-tap WhatsApp follow-up, and native CRM logging for <strong id="heroCompany">Sparkle &amp; Shine Demo</strong>.</p>
     </section>
 
     <!-- Segmented Tabs + Market Switcher -->
@@ -641,7 +641,7 @@
             </button>
             <button type="button" data-service="moveout" data-mult="1.85" class="service-opt">
               <span class="s-title">Move-In / Out</span>
-              <span class="s-desc">Empty villa / flat</span>
+              <span id="moveoutDesc" class="s-desc">Empty house / apartment</span>
             </button>
             <button type="button" data-service="office" data-mult="1.4" class="service-opt">
               <span class="s-title">Office / Airbnb</span>
@@ -659,8 +659,8 @@
                 <option value="1">Studio / 1 BR</option>
                 <option value="2" selected>2 Bedroom</option>
                 <option value="3">3 Bedroom</option>
-                <option value="4">4 BR Villa / Home</option>
-                <option value="5">5+ BR Villa / Home</option>
+                <option value="4">4 BR House</option>
+                <option value="5">5+ BR House</option>
               </select>
             </label>
             <label class="field">
@@ -723,7 +723,7 @@
         <div class="card-soft stack-sm">
           <h3 style="font-size:13.5px;font-weight:600;letter-spacing:-0.012em;">Included in Every Install</h3>
           <div class="benefit-item"><span class="check-dot">✓</span><span>Instant estimate in <strong style="color:var(--ink);">15 seconds</strong> on mobile or desktop.</span></div>
-          <div class="benefit-item"><span class="check-dot">✓</span><span>Automated <strong style="color:var(--ink);">Email + WhatsApp reply</strong> 24/7, even on weekends.</span></div>
+          <div class="benefit-item"><span class="check-dot">✓</span><span>Automatic <strong style="color:var(--ink);">email reply</strong> in under 60s, plus <strong style="color:var(--ink);">1-tap WhatsApp follow-up</strong> — 24/7.</span></div>
           <div class="benefit-item"><span class="check-dot">✓</span><span>Direct sync into your own <strong style="color:var(--ink);">Google Sheet CRM</strong>.</span></div>
         </div>
       </aside>
@@ -1013,6 +1013,23 @@
       document.getElementById('custCurrency').value = brand.currency;
       document.getElementById('custPhone').value = brand.phone;
       document.getElementById('custEmail').value = brand.email;
+      const localLabels = {
+        AED: { moveout: 'Empty villa / flat', b4: '4 BR Villa / Home', b5: '5+ BR Villa / Home' },
+        USD: { moveout: 'Empty house / apartment', b4: '4 BR House', b5: '5+ BR House' },
+        GBP: { moveout: 'Empty house / flat', b4: '4 BR House', b5: '5+ BR House' },
+        CAD: { moveout: 'Empty house / condo', b4: '4 BR House', b5: '5+ BR House' },
+        AUD: { moveout: 'Empty house / unit', b4: '4 BR House', b5: '5+ BR House' },
+      };
+      const ll = localLabels[getCurrKey()] || localLabels.USD;
+      const mvEl = document.getElementById('moveoutDesc');
+      if (mvEl) mvEl.textContent = ll.moveout;
+      const bedsSel = document.getElementById('beds');
+      if (bedsSel) {
+        const o4 = bedsSel.querySelector('option[value="4"]');
+        const o5 = bedsSel.querySelector('option[value="5"]');
+        if (o4) o4.textContent = ll.b4;
+        if (o5) o5.textContent = ll.b5;
+      }
       syncCurrencyButtons();
       leads = loadLeads();
       renderAddons();
