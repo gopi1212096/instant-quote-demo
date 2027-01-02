@@ -871,8 +871,9 @@
       email: params.get('email') || (params.get('company') ? '[your email address]' : '') || emailDefaults[currKey] || 'hello@sparkleshine.example',
     };
 
+    // Your own link maker: open the page with ?edit=1 to see the Customize button
+    if (params.get('edit') !== '1') document.getElementById('openCustomizerBtn').classList.add('hidden');
     if (params.get('clean') === '1') {
-      document.getElementById('openCustomizerBtn').classList.add('hidden');
       const cb = document.getElementById('currencyBar');
       if (cb) cb.classList.add('hidden');
     }
