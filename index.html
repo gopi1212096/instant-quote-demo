@@ -619,6 +619,7 @@
             <option value="£">£ (GBP)</option>
             <option value="C$">C$ (CAD)</option>
             <option value="A$">A$ (AUD)</option>
+            <option value="₹">₹ (INR)</option>
           </select>
         </label>
         <label class="field"><span>WhatsApp / Phone</span><input id="custPhone" type="text" /></label>
@@ -655,6 +656,7 @@
         <button class="curr-quick" data-curr="£" data-city="Manchester" data-phone="0161 555 0192" data-email="hello@sparkleshine.co.uk" type="button">GBP (£)</button>
         <button class="curr-quick" data-curr="C$" data-city="Toronto" data-phone="(416) 555-0192" data-email="hello@sparkleshine.ca" type="button">CAD (C$)</button>
         <button class="curr-quick" data-curr="A$" data-city="Brisbane" data-phone="(07) 5550 0192" data-email="hello@sparkleshine.com.au" type="button">AUD (A$)</button>
+        <button class="curr-quick" data-curr="₹" data-city="Hyderabad" data-phone="+91 90000 00000" data-email="hello@sparkleshine.example" type="button">INR (₹)</button>
       </div>
     </div>
 
@@ -857,9 +859,9 @@
 
     const rawCurr = params.get('currency') || '$';
     const currTrim = rawCurr.trim().toUpperCase();
-    const normCurr = currTrim === 'AED' ? 'AED ' : (currTrim === 'GBP' ? '£' : (currTrim === 'CAD' ? 'C$' : (currTrim === 'AUD' ? 'A$' : (currTrim === 'USD' ? '$' : rawCurr))));
-    const cityDefaults = { 'AED': 'Dubai', '£': 'Manchester', 'C$': 'Toronto', 'A$': 'Brisbane', '$': 'Austin' };
-    const phoneDefaults = { 'AED': '+971 50 555 0192', '£': '0161 555 0192', 'C$': '(416) 555-0192', 'A$': '(07) 5550 0192', '$': '(512) 555-0192' };
+    const normCurr = currTrim === 'AED' ? 'AED ' : (currTrim === 'GBP' ? '£' : (currTrim === 'CAD' ? 'C$' : (currTrim === 'AUD' ? 'A$' : (currTrim === 'USD' ? '$' : (currTrim === 'INR' ? '₹' : rawCurr)))));
+    const cityDefaults = { 'AED': 'Dubai', '£': 'Manchester', 'C$': 'Toronto', 'A$': 'Brisbane', '$': 'Austin', '₹': 'Hyderabad' };
+    const phoneDefaults = { 'AED': '+971 50 555 0192', '£': '0161 555 0192', 'C$': '(416) 555-0192', 'A$': '(07) 5550 0192', '₹': '+91 90000 00000', '$': '(512) 555-0192' };
     const emailDefaults = { 'AED': 'hello@sparkleshine.ae', '£': 'hello@sparkleshine.co.uk', 'C$': 'hello@sparkleshine.ca', 'A$': 'hello@sparkleshine.com.au', '$': 'hello@sparkleshine.example' };
     const currKey = normCurr.trim();
 
@@ -886,6 +888,7 @@
       if (k === '£' || k === 'GBP') return 'GBP';
       if (k === 'C$' || k === 'CAD') return 'CAD';
       if (k === 'A$' || k === 'AUD') return 'AUD';
+      if (k === '₹' || k === 'INR') return 'INR';
       return 'USD';
     }
 
@@ -935,6 +938,17 @@
           areaPlaceholder: 'Suburb / Postcode (e.g. 4000)',
           sampleZip: '4000',
         },
+        INR: {
+          base: 900, perBed: 500, perBath: 250, roundStep: 50,
+          addons: [
+            { name: 'Kitchen Chimney', price: 500 },
+            { name: 'Inside Fridge', price: 300 },
+            { name: 'Sofa Shampoo (3 seats)', price: 900 },
+            { name: 'Balcony & Windows', price: 400 },
+          ],
+          areaPlaceholder: 'Area (e.g. Gachibowli)',
+          sampleZip: 'Gachibowli',
+        },
         USD: {
           base: 75, perBed: 32, perBath: 28, roundStep: 5,
           addons: [
@@ -976,6 +990,12 @@
         return [
           { name: 'Sophie Wilson (Sample)', email: 'sophie.w@example.com.au', zip: '4000', job: 'Bond / Deep Clean · 3B/2B · One-time', date: dayAhead(1), low: 380, high: 445, replyTime: '2.0s', status: 'Booked' },
           { name: 'Noah Campbell (Sample)', email: 'noah.c@example.com.au', zip: '4006', job: 'Standard Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 245, high: 290, replyTime: '2.0s', status: 'Price Sent' },
+        ];
+      }
+      if (k === 'INR') {
+        return [
+          { name: 'Priya Sharma (Sample)', email: 'priya.s@example.in', zip: 'Kondapur', job: 'Deep Clean · 3B/2B · One-time', date: dayAhead(1), low: 4650, high: 5500, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Rahul Verma (Sample)', email: 'rahul.v@example.in', zip: 'Gachibowli', job: 'Standard Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 2050, high: 2400, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       return [
@@ -1071,6 +1091,7 @@
       document.getElementById('custEmail').value = brand.email;
       const localLabels = {
         AED: { moveout: 'Empty villa / flat', b4: '4 BR Villa / Home', b5: '5+ BR Villa / Home' },
+        INR: { moveout: 'Empty flat / villa', b1: '1 BHK', b2: '2 BHK', b3: '3 BHK', b4: '4 BHK / Villa', b5: '5+ BHK / Villa' },
         USD: { moveout: 'Empty house / apartment', b4: '4 BR House', b5: '5+ BR House' },
         GBP: { moveout: 'Empty house / flat', b4: '4 BR House', b5: '5+ BR House' },
         CAD: { moveout: 'Empty house / condo', b4: '4 BR House', b5: '5+ BR House' },
@@ -1083,6 +1104,9 @@
       if (bedsSel) {
         const o4 = bedsSel.querySelector('option[value="4"]');
         const o5 = bedsSel.querySelector('option[value="5"]');
+        bedsSel.querySelector('option[value="1"]').textContent = ll.b1 || 'Studio / 1 BR';
+        bedsSel.querySelector('option[value="2"]').textContent = ll.b2 || '2 Bedroom';
+        bedsSel.querySelector('option[value="3"]').textContent = ll.b3 || '3 Bedroom';
         if (o4) o4.textContent = ll.b4;
         if (o5) o5.textContent = ll.b5;
       }
