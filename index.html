@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Instant Quote — Live Demo</title>
+  <meta name="description" content="Try a sample instant quote page for cleaning companies. Customers pick a service and see an estimated price in seconds." />
+  <meta property="og:title" content="Instant quote page for cleaning companies — live demo" />
+  <meta property="og:description" content="Pick a service and home size, and see an estimated price in seconds. Sample prices only." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f5f5f7;
@@ -543,6 +550,32 @@
     }
     footer a { color: var(--ink-secondary); text-decoration: none; font-weight: 500; }
     footer a:hover { text-decoration: underline; }
+
+    /* Switch-style add-ons, larger type */
+    .hero h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: -0.045em; line-height: 1.04; }
+    .addon { appearance: none; -webkit-appearance: none; width: 46px !important; min-width: 46px; height: 28px !important; padding: 0 !important; margin: 0; border: 0 !important; border-radius: 99px !important; background: #e3e3e8 !important; position: relative; cursor: pointer; flex: none; transition: background .25s; }
+    .addon::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.22); transition: transform .25s; }
+    .addon:checked { background: #34c759 !important; }
+    .addon:checked::after { transform: translateX(18px); }
+    .addon:focus-visible, .service-opt:focus-visible, .tab-btn:focus-visible { outline: 3px solid rgba(0,113,227,.55); outline-offset: 2px; }
+
+    /* Phone price bar + contact card */
+    .price-bar { display: none; }
+    @media (max-width: 900px) {
+      .price-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: var(--dark-bg); color: var(--dark-ink); }
+      .price-bar.hidden { display: none; }
+      .price-bar small { display: block; font-size: 11.5px; color: var(--dark-muted); }
+      .price-bar strong { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .price-bar a { background: var(--accent); color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 11px 18px; border-radius: 999px; white-space: nowrap; }
+      body { padding-bottom: 76px; }
+      #quoteForm { scroll-margin-top: 64px; }
+    }
+    .cta-card { text-align: center; margin-top: 22px; }
+    .cta-card h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+    .cta-card p { font-size: 14.5px; color: var(--muted); margin: 6px auto 16px; max-width: 520px; }
+    .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .cta-row a { text-decoration: none; font-size: 14.5px; font-weight: 600; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); }
+    .cta-row a.main { background: var(--accent); color: #fff; }
   </style>
 </head>
 <body>
@@ -600,9 +633,9 @@
 
     <!-- Minimal Hero -->
     <section class="hero">
-      <div class="hero-eyebrow">Interactive Preview · Instant Quote Engine</div>
+      <div class="hero-eyebrow">Sample quote page</div>
       <h1>Get an estimate. <span class="muted-ink">In seconds.</span></h1>
-      <p>Live estimate calculation, automatic email replies in under 60 seconds, 1-tap WhatsApp follow-up, and native CRM logging for <strong id="heroCompany">Sparkle &amp; Shine Demo</strong>.</p>
+      <p>A sample of how customers of <strong id="heroCompany">Sparkle &amp; Shine Demo</strong> could get a price without waiting. The prices here are examples only.</p>
     </section>
 
     <!-- Segmented Tabs + Market Switcher -->
@@ -611,7 +644,7 @@
         <nav class="tabs" role="tablist">
           <button class="tab-btn active" data-tab="calculator" type="button">Quote Calculator</button>
           <button class="tab-btn" data-tab="reply" type="button">Instant Reply</button>
-          <button class="tab-btn" data-tab="dashboard" type="button">Lead CRM <span id="leadCountBadge" class="count-pill">2</span></button>
+          <button class="tab-btn" data-tab="dashboard" type="button">Your Leads <span id="leadCountBadge" class="count-pill">2</span></button>
         </nav>
       </div>
 
@@ -697,8 +730,8 @@
             <input id="custZipInput" required type="text" placeholder="ZIP Code" />
             <input id="custDateInput" required type="date" />
           </div>
-          <button class="btn-primary" type="submit">Preview instant reply &amp; CRM log</button>
-          <p style="font-size:12px;color:var(--muted);text-align:center;">Demo mode: no real email is sent — submitting immediately opens Instant Reply and logs the lead in Lead CRM.</p>
+          <button class="btn-primary" type="submit">See the reply your customer gets</button>
+          <p style="font-size:12px;color:var(--muted);text-align:center;">Demo mode: no real email is sent — this shows the reply and adds a sample lead to Your Leads.</p>
         </form>
       </div>
 
@@ -797,12 +830,28 @@
       </div>
     </section>
 
+    <section class="card cta-card" aria-label="Contact">
+      <h2>Want this for <span id="ctaCompany"></span>?</h2>
+      <p>Send me your real prices and I'll set up a version for you to look at, free of charge.</p>
+      <div class="cta-row">
+        <a id="ctaWa" class="main" target="_blank" rel="noopener" href="#">Message me on WhatsApp</a>
+        <a id="ctaMail" href="#">Email me</a>
+      </div>
+    </section>
+
     <footer>
-      Copyright © 2026 <a href="https://gopi1212096.github.io/" target="_blank" rel="noopener">Gopi Krishna</a> · Instant Quote &amp; Lead Recovery System.
+      Copyright © 2027 <a href="https://gopi1212096.github.io/" target="_blank" rel="noopener">Gopi Krishna</a> · Instant Quote &amp; Lead Recovery System.
     </footer>
   </div>
 
+  <div id="priceBar" class="price-bar">
+    <div aria-live="polite"><small>Estimated price</small><strong id="barPrice"></strong></div>
+    <a href="#quoteForm">Get this quote</a>
+  </div>
+
   <script>
+    const MY_WHATSAPP = '919622103178'; // your number: country code + number, digits only
+    const MY_EMAIL = 'gkm121206@gmail.com';
     const params = new URLSearchParams(window.location.search);
     const STORAGE_KEY = 'iq_apple_demo_v1';
 
@@ -818,8 +867,8 @@
       company: params.get('company') || 'Sparkle & Shine Demo',
       city: params.get('city') || cityDefaults[currKey] || 'Austin',
       currency: normCurr,
-      phone: params.get('phone') || phoneDefaults[currKey] || '(512) 555-0192',
-      email: params.get('email') || emailDefaults[currKey] || 'hello@sparkleshine.example',
+      phone: params.get('phone') || (params.get('company') ? '[your phone number]' : '') || phoneDefaults[currKey] || '(512) 555-0192',
+      email: params.get('email') || (params.get('company') ? '[your email address]' : '') || emailDefaults[currKey] || 'hello@sparkleshine.example',
     };
 
     if (params.get('clean') === '1') {
@@ -900,35 +949,37 @@
       return models[getCurrKey()];
     }
 
+    const dayAhead = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().split('T')[0]; };
+
     function defaultSamples() {
       const k = getCurrKey();
       if (k === 'AED') {
         return [
-          { name: 'Ayesha Rahman (Sample)', email: 'ayesha.r@example.ae', zip: 'Dubai Marina', job: 'Deep Clean · 3B/3B · One-time', date: '2026-12-28', low: 760, high: 890, replyTime: '2.0s', status: 'Booked' },
-          { name: 'Omar Al Mansoori (Sample)', email: 'omar.m@example.ae', zip: 'Downtown Dubai', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 310, high: 370, replyTime: '2.0s', status: 'Price Sent' },
+          { name: 'Ayesha Rahman (Sample)', email: 'ayesha.r@example.ae', zip: 'Dubai Marina', job: 'Deep Clean · 3B/3B · One-time', date: dayAhead(1), low: 760, high: 890, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Omar Al Mansoori (Sample)', email: 'omar.m@example.ae', zip: 'Downtown Dubai', job: 'Standard Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 310, high: 370, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       if (k === 'GBP') {
         return [
-          { name: 'Chloe Evans (Sample)', email: 'chloe.e@example.co.uk', zip: 'M20 2RN', job: 'End of Tenancy · 3B/2B · One-time', date: '2026-12-28', low: 215, high: 255, replyTime: '2.0s', status: 'Booked' },
-          { name: 'Oliver Grant (Sample)', email: 'oliver.g@example.co.uk', zip: 'M1 4BT', job: 'Domestic Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 130, high: 155, replyTime: '2.0s', status: 'Price Sent' },
+          { name: 'Chloe Evans (Sample)', email: 'chloe.e@example.co.uk', zip: 'M20 2RN', job: 'End of Tenancy · 3B/2B · One-time', date: dayAhead(1), low: 215, high: 255, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Oliver Grant (Sample)', email: 'oliver.g@example.co.uk', zip: 'M1 4BT', job: 'Domestic Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 130, high: 155, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       if (k === 'CAD') {
         return [
-          { name: 'Maya Patel (Sample)', email: 'maya.p@example.ca', zip: 'M5V 2T6', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 345, high: 410, replyTime: '2.0s', status: 'Booked' },
-          { name: 'Liam Thompson (Sample)', email: 'liam.t@example.ca', zip: 'M4W 1A8', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 225, high: 265, replyTime: '2.0s', status: 'Price Sent' },
+          { name: 'Maya Patel (Sample)', email: 'maya.p@example.ca', zip: 'M5V 2T6', job: 'Deep Clean · 3B/2B · One-time', date: dayAhead(1), low: 345, high: 410, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Liam Thompson (Sample)', email: 'liam.t@example.ca', zip: 'M4W 1A8', job: 'Standard Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 225, high: 265, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       if (k === 'AUD') {
         return [
-          { name: 'Sophie Wilson (Sample)', email: 'sophie.w@example.com.au', zip: '4000', job: 'Bond / Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 380, high: 445, replyTime: '2.0s', status: 'Booked' },
-          { name: 'Noah Campbell (Sample)', email: 'noah.c@example.com.au', zip: '4006', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 245, high: 290, replyTime: '2.0s', status: 'Price Sent' },
+          { name: 'Sophie Wilson (Sample)', email: 'sophie.w@example.com.au', zip: '4000', job: 'Bond / Deep Clean · 3B/2B · One-time', date: dayAhead(1), low: 380, high: 445, replyTime: '2.0s', status: 'Booked' },
+          { name: 'Noah Campbell (Sample)', email: 'noah.c@example.com.au', zip: '4006', job: 'Standard Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 245, high: 290, replyTime: '2.0s', status: 'Price Sent' },
         ];
       }
       return [
-        { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: '78704', job: 'Deep Clean · 3B/2B · One-time', date: '2026-12-28', low: 255, high: 295, replyTime: '2.0s', status: 'Booked' },
-        { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: '2026-12-30', low: 165, high: 195, replyTime: '2.0s', status: 'Price Sent' },
+        { name: 'Hannah Miller (Sample)', email: 'hannah.m@example.com', zip: '78704', job: 'Deep Clean · 3B/2B · One-time', date: dayAhead(1), low: 255, high: 295, replyTime: '2.0s', status: 'Booked' },
+        { name: 'David Brooks (Sample)', email: 'dbrooks@example.com', zip: '78701', job: 'Standard Clean · 2B/2B · Bi-weekly', date: dayAhead(3), low: 165, high: 195, replyTime: '2.0s', status: 'Price Sent' },
       ];
     }
 
@@ -1005,6 +1056,10 @@
       document.title = `${brand.company} — Instant Quote`;
       document.getElementById('headerCompany').textContent = brand.company;
       document.getElementById('heroCompany').textContent = brand.company;
+      document.getElementById('ctaCompany').textContent = params.get('company') ? brand.company : 'your company';
+      const ask = `Hi Gopi, I tried the quote page demo${params.get('company') ? ' for ' + brand.company : ''}. I'd like to see it with our real prices.`;
+      document.getElementById('ctaWa').href = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(ask)}`;
+      document.getElementById('ctaMail').href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent('Quote page demo')}&body=${encodeURIComponent(ask)}`;
       document.getElementById('headerCity').textContent = `Serving ${brand.city}`;
       document.getElementById('summaryCity').textContent = brand.city;
       document.getElementById('replyFrom').textContent = brand.email;
@@ -1041,6 +1096,7 @@
     function renderQuote() {
       const q = computeQuote();
       document.getElementById('priceRange').textContent = fmtRange(q.low, q.high);
+      document.getElementById('barPrice').textContent = fmtRange(q.low, q.high);
       document.getElementById('estFrequencyBadge').textContent = q.freqLabel;
       document.getElementById('sumService').textContent = selectedService.label;
       document.getElementById('sumSize').textContent = `${q.beds} Bed / ${q.baths} Bath`;
@@ -1133,6 +1189,7 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${name}`).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.getElementById('priceBar').classList.toggle('hidden', name !== 'calculator');
     }
 
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -1163,6 +1220,7 @@ Reply *1* to confirm this slot or send a photo if you'd like a custom check. —
       renderReply(sub);
       renderDashboard();
       switchTab('reply');
+      window.scrollTo({ top: 0 });
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
